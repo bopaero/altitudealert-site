@@ -1,0 +1,31 @@
+{
+  "_readme": "Everything on the site that changes with app releases lives here. Edit, commit, push: the site rebuilds itself.",
+
+  "preview": true,
+  "siteUrl": "https://www.altitudealertapp.com",
+  "customDomain": "www.altitudealertapp.com",
+
+  "currentVersion": "3.4.1",
+  "currentVersionDate": "August 24, 2026",
+  "minimumOS": "17",
+  "clearedToUpdate": "iOS / iPadOS 18+",
+  "clearedNote": "",
+
+  "appStoreUrl": "https://apps.apple.com/us/app/altitudealert/id1458647184",
+  "trialDays": "30",
+  "priceMonthly": "$1.49",
+  "priceYearly": "$12.99",
+
+  "contactEmail": "ray@altitudealertapp.com",
+  "userGuideUrl": "https://altitudealertguide.bopaero.com/",
+  "userGuidePdf": "/assets/guides/AltitudeAlert-V3-User-Guide-v3.3.pdf",
+  "ipadV2GuidePdf": "/assets/guides/Altitude-Alert-User-Guide-for-iPad-2.2.5.pdf",
+
+  "videos": [
+    { "id": "TfCd-GUbWH0", "title": "AltitudeAlert overview", "text": "A quick look at AltitudeAlert running alongside an EFB in Split View.", "page": "home" },
+    { "id": "1AKjdmzm7Gg", "title": "VNAV in a simple example", "text": "What VNAV can do and how to set it up for a descent.", "page": "support" },
+    { "id": "5gdfticoqeA", "title": "A flight from I67 to Midway", "text": "Every alert in action on a real flight from Cincinnati West (I67) to Chicago Midway (KMDW). Filmed on iPad V2; the alerts are the same in the current version.", "page": "support" },
+    { "id": "TVxb3oV4r48", "title": "Running beside your EFB", "text": "Set up Slide Over so AltitudeAlert keeps working while your EFB app is in front.", "page": "support" },
+    { "id": "ty3m3GsteHw", "title": "A quick trip and approach with DA/MDA", "text": "Set up a short trip and an instrument approach using minimums alerting.", "page": "support" }
+  ]
+}

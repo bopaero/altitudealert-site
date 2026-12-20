@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+"""Build altitudealertapp.com into _site/.
+
+No dependencies. Run:  python3 build.py
+Pages live in src/ as HTML fragments whose first line is
+  <!-- title: ... | description: ... | path: /about/ -->
+Placeholders:
+  {{key}}               a value from data/app.json
+  {{videos:PAGE}}       the videos in app.json whose "page" is PAGE
+  {{versionHistory}}    data/version-history.json
+  {{clearedNote}}       rendered only when non-empty
+Every placeholder must resolve or the build fails, so a typo never ships.
+"""
+import html, json, os, re, shutil, sys
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+OUT = ROOT / "_site"
+data = json.loads((ROOT / "data/app.json").read_text())
+history = json.loads((ROOT / "data/version-history.json").read_text())
+
+# Old addresses (the app, the App Store listing, search engines) -> new page.
+REDIRECTS = {
+    "/home/": "/",
+    "/eula.html": "/eula/",
+    "/privacy.html": "/privacy/",
+    "/support/": "/how-to-and-support/",
+}
+
+esc = html.escape
+# GitHub Pages serves a preview under /<repo>; the Action passes that prefix.
+BASE = os.environ.get("BASE_PATH", "").rstrip("/")
+
+
+def rebase(text):
+    return re.sub(r'((?:href|src|content)="|url=)/(?!/)', lambda m: m.group(1) + BASE + "/", text) if BASE else text
+
+
+def videos(page):
+    items = [v for v in data["videos"] if v["page"] == page]
+    out = []
+    for v in items:
+        out.append(
+            f'<figure class="video" id="video-{v["id"]}">'
+            f'<a class="video-frame" href="https://www.youtube.com/watch?v={v["id"]}" data-yt="{v["id"]}">'
+            f'<img src="https://i.ytimg.com/vi/{v["id"]}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">'
+            f'<span class="play">Play video: {esc(v["title"])}</span></a>'
+            f'<figcaption><strong>{esc(v["title"])}</strong> {esc(v["text"])}</figcaption></figure>'
+        )
+    return "\n".join(out)
+
+
+def version_history():
+    out = []
+    for i, g in enumerate(history):
+        rels = []
+        for r in g["releases"]:
+            notes = "".join(f"<li>{esc(n)}</li>" for n in r["notes"])
+            rels.append(f'<div class="release"><h4>{esc(r["version"])}</h4><ul>{notes}</ul></div>')
+        note = f'<p class="group-note">{esc(g["note"])}</p>' if g["note"] else ""
+        # Current app's history open by default; retired apps folded away.
+        open_attr = " open" if i == 0 else ""
+        out.append(f'<details class="history"{open_attr}><summary>{esc(g["name"])}</summary>{note}{"".join(rels)}</details>')
+    return "\n".join(out)
+
+
+def fill(text):
+    def rep(m):
+        key = m.group(1)
+        if key.startswith("videos:"):
+            return videos(key.split(":", 1)[1])
+        if key == "versionHistory":
+            return version_history()
+        if key == "clearedNote":
+            return f'<p class="cleared-note">{esc(data["clearedNote"])}</p>' if data["clearedNote"] else ""
+        if key == "year":
+            import datetime
+            return str(datetime.date.today().year)
+        if key not in data:
+            sys.exit(f"build failed: unknown placeholder {{{{{key}}}}}")
+        return esc(str(data[key]))
+    return re.sub(r"\{\{([\w:]+)\}\}", rep, text)
+
+
+def main():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir()
+    shutil.copytree(ROOT / "assets", OUT / "assets")
+    layout = (ROOT / "src/_layout.html").read_text()
+    for src in sorted((ROOT / "src").glob("*.html")):
+        if src.name.startswith("_"):
+            continue
+        text = src.read_text()
+        m = re.match(r"<!--(.*?)-->\n", text)
+        if not m:
+            sys.exit(f"build failed: {src.name} has no header comment")
+        meta = dict(p.split(":", 1) for p in m.group(1).split("|"))
+        meta = {k.strip(): v.strip() for k, v in meta.items()}
+        path = meta["path"]
+        nav = {k: (' aria-current="page"' if path == v else "") for k, v in
+               {"nav_home": "/", "nav_support": "/how-to-and-support/", "nav_about": "/about/", "nav_contact": "/contact/"}.items()}
+        page = layout
+        page = page.replace("{{content}}", text[m.end():])
+        page = page.replace("{{pageTitle}}", esc(meta["title"]))
+        page = page.replace("{{pageDescription}}", esc(meta["description"]))
+        page = page.replace("{{canonical}}", data["siteUrl"] + path)
+        page = page.replace("{{robots}}", '<meta name="robots" content="noindex">' if data["preview"] else "")
+        page = page.replace("{{bodyClass}}", meta.get("class", ""))
+        for k, v in nav.items():
+            page = page.replace("{{" + k + "}}", v)
+        dest = OUT / path.strip("/") / "index.html" if path != "/" else OUT / "index.html"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(rebase(fill(page)))
+        print("built", path)
+    for old, new in REDIRECTS.items():
+        dest = OUT / (old.strip("/") + ("/index.html" if old.endswith("/") else ""))
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(rebase(
+            f'<!DOCTYPE html><meta charset="utf-8"><title>Moved</title>'
+            f'<link rel="canonical" href="{new}"><meta http-equiv="refresh" content="0; url={new}">'
+            f'<a href="{new}">This page has moved.</a>\n'))
+        print("redirect", old, "->", new)
+    if not data["preview"]:
+        (OUT / "CNAME").write_text(data["customDomain"] + "\n")
+    (OUT / "404.html").write_text((OUT / "index.html").read_text())  # replaced by a real 404 below if present
+    nf = OUT / "not-found" / "index.html"
+    if nf.exists():
+        (OUT / "404.html").write_text(nf.read_text())
+        shutil.rmtree(nf.parent)
+
+
+if __name__ == "__main__":
+    main()

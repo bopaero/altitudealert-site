@@ -1,0 +1,70 @@
+<!-- title: How-to and support | description: AltitudeAlert update status, tutorial videos, user guides, troubleshooting and version history. | path: /how-to-and-support/ -->
+<section class="page-head">
+  <div class="wrap">
+    <h1>How-to and support</h1>
+    <div class="status" role="status">
+      <p class="status-label">iOS update status</p>
+      <p class="status-value">Cleared to update to {{clearedToUpdate}}</p>
+      {{clearedNote}}
+      <p class="status-version">Current version: {{currentVersion}}, released {{currentVersionDate}}.</p>
+    </div>
+  </div>
+</section>
+
+<section class="guides">
+  <div class="wrap">
+    <h2>User guide</h2>
+    <p>Most questions are answered in the user guide, which covers every screen and setting.</p>
+    <ul class="guide-links">
+      <li><a class="btn btn-primary" href="{{userGuideUrl}}">Read the online user guide</a></li>
+      <li><a href="{{userGuidePdf}}">Download the V3 user guide (PDF, version 3.3)</a></li>
+      <li><a href="{{ipadV2GuidePdf}}">iPad V2 user guide (PDF, legacy)</a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="tutorials">
+  <div class="wrap">
+    <h2>Tutorial videos</h2>
+    <div class="video-grid">
+      {{videos:support}}
+    </div>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap narrow">
+    <h2>Troubleshooting</h2>
+
+    <details>
+      <summary>I keep getting “Low Accuracy” alerts</summary>
+      <p>Restart the device. A <a href="https://support.apple.com/en-us/HT201559">forced restart</a> usually clears GPS problems. Then open AltitudeAlert and try again.</p>
+      <p>If the alerts continue, make sure the device has a clear view of the sky, and keep it away from anything that gives off a strong electrical field. Heated windshields are the most common culprit.</p>
+    </details>
+
+    <details>
+      <summary>How do I run AltitudeAlert beside my EFB on iPad?</summary>
+      <p>Use Split View or Slide Over to keep AltitudeAlert on screen next to your EFB, or in the background while your EFB is in front. The <a href="#video-TVxb3oV4r48">Slide Over video</a> above walks through it, and the user guide covers the current iPadOS steps.</p>
+      <p>On older iPads, multitasking is available on iPad Air or newer, iPad mini 2 or newer, and any iPad Pro. If your iPad supports it but it isn't working, check that multitasking is turned on:</p>
+      <ul>
+        <li>iPadOS 13 or later: Settings → Home Screen &amp; Dock → Multitasking → Allow Multiple Apps.</li>
+        <li>iOS 12 or earlier: Settings → General → Multitasking → Allow Multiple Apps.</li>
+      </ul>
+      <p>If you don't see the Multitasking option, your iPad doesn't support it.</p>
+      <div class="shot-pair">
+        <img src="/assets/img/multitask-3.png" alt="iPadOS 13 Settings, Home Screen and Dock, Multitasking" loading="lazy">
+        <img src="/assets/img/multitask-4.png" alt="iPadOS 13 Multitasking settings with Allow Multiple Apps turned on" loading="lazy">
+      </div>
+    </details>
+
+    <p class="faq-more">Still stuck? <a href="/contact/">Send me a question</a> and I'll get back to you.</p>
+  </div>
+</section>
+
+<section class="versions" id="versions">
+  <div class="wrap narrow">
+    <h2>Version history</h2>
+    {{versionHistory}}
+    <p class="review-ask">I'm a one-person show, so every written review on the App Store helps. Thank you.</p>
+  </div>
+</section>

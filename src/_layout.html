@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{pageTitle}} | AltitudeAlert</title>
+<meta name="description" content="{{pageDescription}}">
+{{robots}}
+<link rel="canonical" href="{{canonical}}">
+<link rel="icon" href="/assets/img/favicon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/img/icon-512.jpg">
+<meta property="og:title" content="{{pageTitle}} | AltitudeAlert">
+<meta property="og:description" content="{{pageDescription}}">
+<meta property="og:image" content="{{siteUrl}}/assets/img/icon-512.jpg">
+<meta name="apple-itunes-app" content="app-id=1458647184">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body class="{{bodyClass}}">
+<a class="skip" href="#main">Skip to content</a>
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="brand" href="/"><img src="/assets/img/icon-512.jpg" alt="" width="36" height="36"><span>AltitudeAlert</span></a>
+    <nav aria-label="Main">
+      <a href="/"{{nav_home}}>Features</a>
+      <a href="/how-to-and-support/"{{nav_support}}>Support</a>
+      <a href="/about/"{{nav_about}}>About</a>
+      <a href="/contact/"{{nav_contact}}>Contact</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+{{content}}
+</main>
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div>
+      <p class="footer-brand">AltitudeAlert</p>
+      <p>Advanced altitude management for pilots. Version {{currentVersion}}, released {{currentVersionDate}}.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="{{appStoreUrl}}">App Store</a>
+      <a href="{{userGuideUrl}}">User guide</a>
+      <a href="/how-to-and-support/#versions">Version history</a>
+      <a href="/eula/">License (EULA)</a>
+      <a href="/privacy/">Privacy</a>
+      <a href="mailto:{{contactEmail}}">{{contactEmail}}</a>
+    </nav>
+  </div>
+  <p class="wrap fineprint">© {{year}} Raymond Chase.</p>
+</footer>
+<script src="/assets/site.js" defer></script>
+</body>
+</html>
