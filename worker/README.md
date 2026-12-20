@@ -16,3 +16,12 @@ Until `supportEndpoint` is set in `data/app.json`, the form opens the visitor's 
 app with everything filled in, so it always works.
 
 Run tests from the repo root: `./worker/test.sh`
+
+## Deployed
+
+- URL: https://altitudealert-support.compilotrc.workers.dev (set as `supportEndpoint` in data/app.json)
+- Deployed 2026-12-20 through the Cloudflare API (no wrangler config). Worker logs are on
+  (Cloudflare dashboard → Workers → altitudealert-support → Logs).
+- Gotcha: if the destination address is (re)verified after deploy, the send_email binding
+  keeps saying "destination address is not a verified address" until the binding is
+  re-applied (PATCH the script settings with the same binding, or redeploy).
