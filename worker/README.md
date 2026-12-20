@@ -1,6 +1,7 @@
 # altitudealert-support Worker
 
-Receives the contact form at altitudealertapp.com/contact and emails it to
+Receives the contact forms at altitudealertapp.com/contact AND takeoffalertapp.com/contact
+(the form sends `app`; subject and From name follow it) and emails them to
 ray@altitudealertapp.com via Cloudflare Email Routing. The visitor's address is the
 Reply-To, so pressing Reply in Outlook answers them.
 

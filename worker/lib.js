@@ -5,11 +5,16 @@ export const TO = "ray@altitudealertapp.com";
 export const ORIGINS = new Set([
   "https://www.altitudealertapp.com",
   "https://altitudealertapp.com",
-  "https://bopaero.github.io", // preview
+  "https://www.takeoffalertapp.com",
+  "https://takeoffalertapp.com",
+  "https://bopaero.github.io", // previews of both sites
 ]);
 
+// One Worker serves both apps' contact forms; the form sends which app it is.
+const APPS = ["AltitudeAlert", "TakeoffAlert"];
+
 const LIMITS = {
-  topic: 20, device: 40, model: 80, os: 20, appVersion: 20, altRef: 20, externalGps: 80,
+  app: 20, topic: 20, device: 40, model: 80, os: 20, appVersion: 20, altRef: 20, externalGps: 80,
   subject: 120, message: 5000, steps: 3000, name: 80, email: 120, page: 300, website: 200,
 };
 const TOPICS = ["Problem", "Question", "Subscription", "Suggestion"];
@@ -39,13 +44,14 @@ export function clean(input) {
       : v.replace(/[\u0000-\u001F\u007F]/g, " ");
     d[k] = v.trim().slice(0, max);
   }
+  if (!APPS.includes(d.app)) d.app = "AltitudeAlert";
   if (!TOPICS.includes(d.topic)) return { ok: false, error: "Choose what your message is about." };
   if (!d.name) return { ok: false, error: "Name is required." };
   if (!EMAIL_RE.test(d.email)) return { ok: false, error: "Email doesn't look like a complete address." };
   if (!d.subject) return { ok: false, error: "Summary is required." };
   if (!d.message) return { ok: false, error: "Details are required." };
   if (d.topic === "Problem" && (!d.device || !d.os || !d.appVersion)) {
-    return { ok: false, error: "For a problem report, include your device, iOS version and AltitudeAlert version." };
+    return { ok: false, error: `For a problem report, include your device, iOS version and ${d.app} version.` };
   }
   return { ok: true, data: d };
 }
@@ -72,21 +78,21 @@ export function body(d) {
     `Reply to this email to answer them directly.\n\n` +
     row("Device:", [d.device, d.model].filter(Boolean).join(", ")) +
     row("iOS / iPadOS:", d.os) +
-    row("AltitudeAlert:", d.appVersion) +
+    row(`${d.app}:`, d.appVersion) +
     row("Altitude reference:", d.altRef) +
     row("External GPS:", d.externalGps) +
     `\nSummary: ${d.subject}\n\n${d.message}\n` +
     (d.steps ? `\nWhat they were doing:\n${d.steps}\n` : "") +
-    `\n--\nSent from ${d.page || "altitudealertapp.com/contact"}\n`
+    `\n--\nSent from ${d.page || d.app.toLowerCase() + "app.com/contact"}\n`
   );
 }
 
 export function mime(d, { from = FROM, to = TO, now = new Date(), id = crypto.randomUUID() } = {}) {
-  const subject = `AltitudeAlert ${d.topic.toLowerCase()}: ${d.subject}`;
+  const subject = `${d.app} ${d.topic.toLowerCase()}: ${d.subject}`;
   // Every header value is single-line (clean() removed control chars) and the
   // address was validated, so nothing here can inject a header.
   return [
-    `From: ${encWord("AltitudeAlert contact form")} <${from}>`,
+    `From: ${encWord(`${d.app} contact form`)} <${from}>`,
     `To: <${to}>`,
     `Reply-To: ${displayName(d.name)} <${d.email}>`,
     `Subject: ${encWord(subject)}`,

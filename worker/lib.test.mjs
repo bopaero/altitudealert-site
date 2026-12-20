@@ -1,6 +1,6 @@
 // node worker/lib.test.mjs
 import assert from "node:assert/strict";
-import { clean, mime, body, rateLimited } from "./lib.js";
+import { clean, mime, body, rateLimited, ORIGINS } from "./lib.js";
 
 const good = {
   topic: "Problem", device: "iPad (Wi‑Fi only)", model: "iPad mini (6th generation)", os: "26.2",
@@ -41,6 +41,27 @@ t("MIME has Reply-To = sender and base64 UTF-8 body", () => {
 
 t("body omits empty optional rows", () => { const d = clean({ ...good, altRef: "", externalGps: "" }).data; assert.doesNotMatch(body(d), /Altitude reference|External GPS/); });
 t("rate limit trips after 5 per 10 min", () => { for (let i = 0; i < 5; i++) assert.equal(rateLimited("1.2.3.4", 1000 + i), false); assert.equal(rateLimited("1.2.3.4", 2000), true); assert.equal(rateLimited("1.2.3.4", 2000 + 11 * 60 * 1000), false); });
+
+t("TakeoffAlert requests are labelled TakeoffAlert", () => {
+  const c = clean({ ...good, app: "TakeoffAlert", appVersion: "1.0.4", page: "https://www.takeoffalertapp.com/contact/" });
+  assert.ok(c.ok);
+  const raw = mime(c.data, { now: new Date(0), id: "x" });
+  assert.match(raw, /^From: TakeoffAlert contact form </m);
+  assert.match(raw, /^Subject: TakeoffAlert problem: /m);
+  const b = raw.split("\r\n\r\n")[1].replace(/\r\n/g, "");
+  const decoded = new TextDecoder().decode(Uint8Array.from(atob(b), (ch) => ch.charCodeAt(0)));
+  assert.match(decoded, /TakeoffAlert:\s+1\.0\.4/);
+  assert.equal(clean({ ...good, os: "", app: "TakeoffAlert" }).error, "For a problem report, include your device, iOS version and TakeoffAlert version.");
+});
+t("missing or unknown app falls back to AltitudeAlert", () => {
+  assert.equal(clean(good).data.app, "AltitudeAlert");
+  assert.equal(clean({ ...good, app: "Evil\r\nBcc: x" }).data.app, "AltitudeAlert");
+  assert.match(mime(clean(good).data, { now: new Date(0), id: "x" }), /^Subject: AltitudeAlert problem: /m);
+});
+t("allows both sites' origins", () => {
+  for (const o of ["https://www.takeoffalertapp.com", "https://takeoffalertapp.com", "https://www.altitudealertapp.com"]) assert.ok(ORIGINS.has(o), o);
+  assert.ok(!ORIGINS.has("https://evil.example"));
+});
 
 console.log(`${n} tests passed`);
 { const raw = mime(clean({ ...good, name: "Eve Bcc: x@y.com" }).data, { now: new Date(0), id: "x" });
