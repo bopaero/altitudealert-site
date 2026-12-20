@@ -22,8 +22,6 @@ history = json.loads((ROOT / "data/version-history.json").read_text())
 # Old addresses (the app, the App Store listing, search engines) -> new page.
 REDIRECTS = {
     "/home/": "/",
-    "/eula.html": "/eula/",
-    "/privacy.html": "/privacy/",
     "/support/": "/how-to-and-support/",
 }
 
@@ -122,6 +120,11 @@ def main():
             f'<link rel="canonical" href="{new}"><meta http-equiv="refresh" content="0; url={new}">'
             f'<a href="{new}">This page has moved.</a>\n'))
         print("redirect", old, "->", new)
+    # GitHub Pages answers /eula and /privacy with eula.html / privacy.html. The app and the
+    # App Store link to those forms, so serve the full page there, never a redirect stub.
+    for path, name in {"/eula/": "eula.html", "/privacy/": "privacy.html"}.items():
+        shutil.copyfile(OUT / path.strip("/") / "index.html", OUT / name)
+        print("copy", path, "->", "/" + name)
     if not data["preview"]:
         (OUT / "CNAME").write_text(data["customDomain"] + "\n")
     (OUT / "404.html").write_text((OUT / "index.html").read_text())  # replaced by a real 404 below if present
