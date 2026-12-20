@@ -8,8 +8,8 @@
   "currentVersion": "3.4.1",
   "currentVersionDate": "August 24, 2026",
   "minimumOS": "17",
-  "clearedToUpdate": "iOS / iPadOS 18+",
-  "clearedNote": "",
+  "clearedToUpdate": "iOS / iPadOS 26",
+  "clearedNote": "Please hold off on iOS / iPadOS 27 until the next AltitudeAlert update is released.",
 
   "appStoreUrl": "https://apps.apple.com/us/app/altitudealert/id1458647184",
   "trialDays": "30",
