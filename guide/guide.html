@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AltitudeAlert User Guide</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #1c1c1e;
+    --muted: #6b6b70;
+    --accent: #c0392b;
+    --rule: #e3e3e6;
+    --note: #fff8e1;
+    --note-border: #e8d9a0;
+    --caution: #fdecea;
+    --caution-border: #e6b3ac;
+    --code: #f2f2f5;
+    --blue: #007aff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000;
+      --ink: #f2f2f7;
+      --muted: #9a9aa0;
+      --rule: #2a2a2d;
+      --note: #2a2616;
+      --note-border: #4a431f;
+      --caution: #2a1714;
+      --caution-border: #5a2a22;
+      --code: #1c1c1e;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font: 17px/1.55 -apple-system, "SF Pro Text", system-ui, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 80px; }
+  header.app { text-align: center; padding: 12px 0 8px; border-bottom: 2px solid var(--accent); margin-bottom: 22px; }
+  header.app h1 { font-size: 30px; margin: 6px 0 2px; letter-spacing: -0.5px; }
+  header.app .ver { color: var(--muted); font-size: 15px; }
+  h2 { font-size: 24px; margin: 40px 0 8px; padding-top: 10px; border-top: 1px solid var(--rule); letter-spacing: -0.3px; }
+  h3 { font-size: 19px; margin: 26px 0 6px; }
+  h4 { font-size: 17px; margin: 18px 0 4px; }
+  p, li { color: var(--ink); }
+  a { color: var(--blue); text-decoration: none; }
+  strong { font-weight: 700; }
+  .lead { color: var(--muted); font-size: 16px; }
+  ul, ol { padding-left: 22px; }
+  li { margin: 4px 0; }
+  code, .pill {
+    background: var(--code); border-radius: 5px; padding: 1px 6px;
+    font: 600 14px/1 ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  .pill { color: #fff; }
+  .pill.land { background: #e91e8c; }
+  .pill.damda { background: #2f7bff; }
+  .pill.cx { background: #c0392b; }
+  .pill.arm { background: #34a853; }
+  .pill.std { background: #2f7bff; }
+  .box { border: 1px solid var(--rule); border-radius: 10px; padding: 12px 16px; margin: 16px 0; background: var(--note); border-color: var(--note-border); }
+  .box .label { font-weight: 800; text-align: center; display: block; margin-bottom: 6px; letter-spacing: 0.5px; }
+  .box.caution { background: var(--caution); border-color: var(--caution-border); }
+  .box.new { background: rgba(0,122,255,0.08); border-color: rgba(0,122,255,0.35); }
+  nav.toc { background: var(--code); border-radius: 12px; padding: 14px 20px; margin: 8px 0 10px; }
+  nav.toc ol { margin: 6px 0; }
+  nav.toc a { color: var(--ink); }
+  .kbd-row { color: var(--muted); font-size: 14px; }
+  .small { font-size: 14px; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 15px; }
+  th, td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--code); }
+  td.ck { text-align: center; font-weight: 700; }
+  hr { border: none; border-top: 1px solid var(--rule); margin: 30px 0; }
+  .updated { color: var(--muted); font-size: 13px; text-align: center; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="app">
+  <!-- IMAGE PLACEHOLDER: App icon -->
+  <h1>AltitudeAlert</h1>
+  <div class="ver">User Guide &middot; Version 3.4</div>
+</header>
+
+<p>Hello, and thank you for subscribing! <strong>AltitudeAlert</strong> is an advanced altitude
+management system for Apple mobile devices. Please take a moment to review this guide and
+familiarize yourself with its features.</p>
+
+<p class="lead">No user guide can cover every scenario you might encounter while flying. Please feel
+free to reach out through the app website (<a href="https://altitudealertapp.com">altitudealertapp.com</a>)
+or Facebook (<a href="https://facebook.com/altitudealert">facebook.com/altitudealert</a>).</p>
+
+<div class="box new">
+  <span class="label">NEW IN VERSION 3.4</span>
+  <strong>GAGL Proximity Alert</strong> (GPS Above Ground Level) &mdash; an independent ground-proximity callout
+  at 500&prime; or 600&prime; AGL, with field elevation captured automatically from GPS, worldwide airport
+  coverage, and a built-in ground test. When enabled, GAGL takes over the near-ground landing callouts. Landing
+  field elevation for standard alerting is now also set automatically from the airport database. See
+  <a href="#agl">GAGL Proximity Alert</a>.
+</div>
+
+<p class="small">This guide applies to AltitudeAlert on both iPhone and iPad. The two apps share the
+same features and behavior; where something is specific to one device (for example, iPad multitasking),
+it is called out inline.</p>
+
+<nav class="toc">
+  <strong>Contents</strong>
+  <ol>
+    <li><a href="#setup">Setup &amp; Permissions</a></li>
+    <li><a href="#ipad-display">iPad Display Modes &amp; Multitasking</a></li>
+    <li><a href="#notifications">Notifications &amp; Sounds</a></li>
+    <li><a href="#headset">Headset Connection</a></li>
+    <li><a href="#using">Using AltitudeAlert &mdash; SELECTOR vs. ALT HOLD</a></li>
+    <li><a href="#selector-baro">SELECTOR Mode (Barometric Reference)</a></li>
+    <li><a href="#controls-baro">Controls &mdash; Atmospheric &amp; Field (Barometric)</a></li>
+    <li><a href="#damda">Setting DA/MDA Minimums</a></li>
+    <li><a href="#gps-reference">GPS Altitude Reference</a></li>
+    <li><a href="#agl">GAGL Proximity Alert <span class="small">(new)</span></a></li>
+    <li><a href="#alt-hold">ALT HOLD Mode</a></li>
+    <li><a href="#alert-margins">Alert Margins</a></li>
+    <li><a href="#vnav">VNAV (Vertical Navigation)</a></li>
+    <li><a href="#nav-data">NAV Data Updates</a></li>
+    <li><a href="#settings">App Settings (iOS Settings Page)</a></li>
+    <li><a href="#bg-alerts">iOS Background Alerts Table</a></li>
+    <li><a href="#troubleshooting">Troubleshooting</a></li>
+  </ol>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="setup">Setup &amp; Permissions</h2>
+
+<p>When AltitudeAlert launches for the first time, you will be asked to allow <strong>Notifications</strong>.
+Choose <strong>Allow</strong> &mdash; background alerts will not be delivered without it. After agreeing to the
+User Agreement, you can adjust settings or continue to the main page.</p>
+
+<div class="box">
+  <span class="label">IMPORTANT &mdash; LOCATION</span>
+  Location Services must be enabled for AltitudeAlert to operate. When prompted, choose
+  <strong>Allow While Using</strong>, and when later asked, choose <strong>Allow Always</strong> &mdash; this
+  lets AltitudeAlert keep alerting while you navigate in your favorite EFB app (ForeFlight, Garmin Pilot,
+  etc.). <strong>Precise Location must be ON.</strong> When the app is using your location in the background,
+  iOS shows a blue location indicator in the status bar.
+</div>
+
+<p>On <strong>iPad</strong>, AltitudeAlert also needs the barometric sensor (where present) for its primary
+Barometric Altitude Reference; no special permission is required, but see
+<a href="#gps-reference">GPS Altitude Reference</a> for devices without a baro sensor.</p>
+
+<!-- ============================================================ -->
+<h2 id="ipad-display">iPad Display Modes &amp; Multitasking</h2>
+
+<p>On iPad, AltitudeAlert runs in three configurations, in both landscape and portrait:
+<strong>Stand Alone</strong>, <strong>Slide Over</strong>, and <strong>Split View / Stage Manager</strong>.</p>
+
+<h3>Stand Alone</h3>
+<p>The full AltitudeAlert interface occupies the entire display; all alerts are delivered through the app
+with corresponding audio. This is the first screen you see at launch and gives the most information about
+each alert.</p>
+
+<h3>Slide Over</h3>
+<ol>
+  <li>Launch your primary EFB app (ForeFlight, Garmin Pilot, etc.).</li>
+  <li>Swipe up from the bottom to reveal the Dock, then touch and hold the AltitudeAlert icon and drag it up
+      until the app &ldquo;elongates.&rdquo; Release &mdash; AltitudeAlert opens in Slide Over.</li>
+  <li>To bring the panel back later, place a finger at the right edge and swipe left.</li>
+  <li>After adjusting AltitudeAlert&rsquo;s controls, swipe the panel back to the right to return it to the
+      background, where it keeps alerting.</li>
+</ol>
+
+<h3>Split View &amp; Stage Manager</h3>
+<p>Split View runs two apps side by side (1/3&ndash;2/3, 1/2&ndash;1/2, or 2/3&ndash;1/3). Both apps stay
+visible and fully functional. Setup is nearly identical to Slide Over &mdash; when you move the
+&ldquo;elongated&rdquo; app to the side, the open app slides over to make room. Drag the divider handle to
+change the split.</p>
+
+<div class="box">
+  <span class="label">NOTE (Slide Over)</span>
+  The app may briefly produce duplicate alerts while its controls are swiped in (a short period while you
+  change the SELECTOR or atmospheric controls). When swiped out and running in the background, you receive
+  only iOS notifications &mdash; no duplicates. Setting the iOS Alert Style to <strong>Persistent</strong>
+  is recommended for Slide Over, Split View, and Stage Manager.
+</div>
+
+<p class="small">Slide Over, Split View, and Stage Manager use iPadOS multitasking. See Apple&rsquo;s
+documentation for setting up these modes on your iPad.</p>
+
+<!-- ============================================================ -->
+<h2 id="notifications">Notifications &amp; Sounds</h2>
+
+<p>iOS notifications operate separately from AltitudeAlert&rsquo;s in-app aural and visual alerts. Configure
+them in the iOS <strong>Settings</strong> app:</p>
+
+<h3>Notifications</h3>
+<p>The most reliable banner style is <strong>Persistent</strong>: it forces you to acknowledge the alert
+before it clears, which is valuable when the cockpit gets busy. <strong>Temporary</strong> also works but
+auto-dismisses. If you use AltitudeAlert only in the foreground, either style is fine. For Slide Over /
+Split View / Stage Manager, use <strong>Persistent</strong>.</p>
+
+<!-- IMAGE PLACEHOLDER: Settings > Notifications > AltitudeAlert — Banner Style: Persistent -->
+
+<h3>Sounds</h3>
+<p>To ensure iOS notification audio is audible, set the <strong>Ringer and Alerts</strong> slider to full and
+leave <strong>Change with Buttons</strong> OFF. With it off, the device&rsquo;s volume buttons control master
+output only, giving the most consistent results.</p>
+
+<div class="box caution">
+  <span class="label">DEVICE VOLUME</span>
+  AltitudeAlert&rsquo;s in-app aural alerts &mdash; including the <strong>GAGL Proximity Alert</strong> &mdash;
+  play at the device&rsquo;s <strong>media volume</strong>. Turn the volume up before flight: although alerts
+  sound through the silent switch, they will not be audible if the volume is low or muted.
+</div>
+
+<!-- IMAGE PLACEHOLDER: Settings > Sounds — Ringer and Alerts at full, Change with Buttons off -->
+
+<!-- ============================================================ -->
+<h2 id="headset">Headset Connection</h2>
+<p>If your headset is not connected to your device, you will not hear aural alerts. While not required, it is
+the best experience. In general, the best option is an ANR headset with Bluetooth; alternatively, connect an
+ANR headset via a 1/8&Prime; stereo audio cable from the device to a headset or intercom.</p>
+
+<!-- ============================================================ -->
+<h2 id="using">Using AltitudeAlert &mdash; SELECTOR vs. ALT HOLD</h2>
+
+<p>There are two operating modes:</p>
+<ul>
+  <li><strong>SELECTOR mode</strong> &mdash; a complete altitude-management system with altitude preselect,
+      IFR alerting, and VNAV. Ideal for IFR pilots.</li>
+  <li><strong>ALT HOLD mode</strong> &mdash; a simple alerter for quick use with little setup. Ideal for VFR
+      pilots monitoring a cruise altitude, or for training when you want to hold an altitude and be notified
+      of deviations.</li>
+</ul>
+
+<h3>SELECTOR mode &mdash; typical IFR flow</h3>
+<ul>
+  <li><strong>Before takeoff</strong>, first set the <strong>SELECTOR</strong> to your cleared altitude, then
+      set the <strong>Altimeter Setting</strong> (and Surface Temp, if shown).</li>
+  <li>AltitudeAlert monitors the reference altitude (<strong>Ref Alt &mdash; BARO</strong> or
+      <strong>GPS</strong>). As you approach the SELECTOR altitude, an aural and visual alert is generated
+      (or an iOS notification when in the background &mdash; see the
+      <a href="#bg-alerts">Background Alerts Table</a>).</li>
+  <li>After reaching the target, AltitudeAlert monitors for deviation. Exceeding the
+      <strong>Deviation Margin</strong> triggers a &ldquo;check altitude&rdquo; alert.</li>
+  <li><strong>Before descent</strong>, set the Altimeter Setting, Field Elevation (and Surface Temp, if
+      shown) for the destination, then set the SELECTOR to your cleared lower altitude.</li>
+  <li>For precise vertical placement, use <a href="#vnav">VNAV</a>.</li>
+  <li>For an instrument approach, set the DA/MDA minimums with the <span class="pill damda">DA/MDA</span>
+      button, then tap <span class="pill arm">ARM</span>. Alerts fire at 100&prime; above minimums and at
+      minimums.</li>
+  <li><strong>VFR landing:</strong> press the <span class="pill land">LAND</span> button before final descent
+      to avoid nuisance alerts. (Not necessary when DA/MDA is used.)</li>
+</ul>
+
+<div class="box">
+  <span class="label">NOTE</span>
+  If the <span class="pill land">LAND</span> button is not pressed, Landing Mode activates automatically when
+  the Ref Alt comes within 1000&prime; of the Field Elevation.
+</div>
+
+<h3>ALT HOLD mode &mdash; typical VFR flow</h3>
+<p>There is nothing to set up &mdash; just go fly. To monitor an altitude, tap the ALT HOLD tab and then
+<strong>TAP TO HOLD ALT</strong>. AltitudeAlert alerts you when you exceed the Deviation Margin shown on the
+page. See <a href="#alt-hold">ALT HOLD Mode</a> and <a href="#alert-margins">Alert Margins</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="selector-baro">SELECTOR Mode (Barometric Reference)</h2>
+
+<!-- IMAGE PLACEHOLDER: SELECTOR tab, Barometric reference, numbered callouts -->
+
+<h4>Ref Alt &mdash; BARO</h4>
+<p>Pressure altitude, corrected by the Altimeter Setting and rounded to the nearest 10&prime;. Once the
+altimeter setting is entered, the reference altitude should match the aircraft altimeter within a few feet.
+Airborne, it may read slightly high due to the Venturi effect around the cockpit; a &minus;75&prime;
+adjustment is applied automatically above 80 kts groundspeed. Any residual error can be removed with
+<strong>Quick Calibrate</strong> (below).</p>
+
+<h4>Power / CX ALRTS button</h4>
+<p>On the ground the <strong>Power</strong> button is shown. Airborne, the <span class="pill cx">CX ALRTS</span>
+button appears and cancels all altitude and accuracy alerts (oxygen alerts are unaffected). Atmospheric,
+field, and SELECTOR settings are retained. To restart alerting, select a new altitude in the SELECTOR.</p>
+
+<h4>SELECTOR</h4>
+<p>Separated into thousands and hundreds of feet; selectable from 0 to 17,900&prime;. High-altitude alerts up
+to 45,900&prime; (FL459) are available by enabling <strong>Altitude Limit 45900</strong> in App Settings. Set
+the altitude with the + / &minus; buttons or by sliding a digit up or down.</p>
+
+<h4>SELECTOR alert</h4>
+<p>When an altitude alert is received, the text turns black and the box becomes amber, with an aural alert.
+When you reach the SELECTOR altitude, the box turns green.</p>
+
+<h4><span class="pill land">LAND</span> button</h4>
+<p>Engages Landing Mode. The target altitude is zeroed and the display turns magenta. AltitudeAlert calls out
+1000&prime; AGL and 500&prime; AGL for situational awareness, and &mdash; if Retractable Landing Gear is
+enabled in App Settings &mdash; &ldquo;check landing gear down&rdquo; after the 500&prime; call. On approach,
+the landing Field Elevation is now set automatically from the airport database (see <a href="#controls-baro">Controls</a>),
+so the callouts fire at the correct height above your destination without manual entry.</p>
+
+<div class="box new">
+  <span class="label">WITH GAGL ENABLED</span>
+  When the <a href="#agl">GAGL Proximity Alert</a> is enabled, it takes over the near-ground callouts:
+  the standard 1000&prime; and 500&prime; landing-mode callouts are suppressed, and (if Retractable Landing
+  Gear is enabled) the &ldquo;check landing gear down&rdquo; reminder is folded into the GAGL descent callout
+  instead. This keeps GAGL as the single voice near the ground. With GAGL off, Landing Mode behaves as
+  described above.
+</div>
+
+<h4><span class="pill damda">DA/MDA</span> button</h4>
+<p>Sets Decision Altitude (DA) or Minimum Descent Altitude (MDA) for an instrument approach. See
+<a href="#damda">Setting DA/MDA Minimums</a>.</p>
+
+<h4>Supplemental Oxygen alerts</h4>
+<p>Visual and aural alerts when supplemental oxygen is required. The <strong>Pilot OXY</strong> amber light
+illuminates above 12,500&prime; MSL; <strong>PAX OXY</strong> above 15,000&prime; MSL. Both extinguish on
+descent below the respective altitudes.</p>
+
+<h4>Quick Calibrate (Barometric)</h4>
+<p>Touching the <strong>Ref Alt &mdash; BARO</strong> label &ldquo;quick calibrates&rdquo; the reference
+altitude to the SELECTOR &mdash; a fast way to sync and zero any residual error against the aircraft
+altimeter. The calibration is retained until removed (touch the label again) or replaced. Because the
+device&rsquo;s barometric sensor is sensitive to cockpit pressure (for example, opening or closing vents),
+you may need to recalibrate seasonally as temperatures change.</p>
+
+<div class="box">
+  <span class="label">NOTE</span>
+  Quick Calibrate is inhibited until the aircraft is airborne.
+</div>
+
+<h4>Setup &amp; Reference buttons</h4>
+<p>Access this <strong>User Guide</strong>, <strong>Manage Subscription</strong> (App Store version),
+the <strong>Support Website</strong>, and <strong>Adjust Settings</strong>. <strong>Test Alerting</strong>
+runs a ~14-second confidence test of many aural and visual alerts.</p>
+
+<h4>NAV Data status &amp; button</h4>
+<p>Shows the status of the loaded NAV Data. When data is missing or out of date, a <strong>Download</strong>
+button appears; when current, it becomes <strong>Remove NAV Data</strong>. See <a href="#nav-data">NAV Data
+Updates</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="controls-baro">Controls &mdash; Atmospheric &amp; Field (Barometric)</h2>
+
+<!-- IMAGE PLACEHOLDER: Controls tab, Barometric reference, Atmospheric & Field Controls -->
+
+<h4>Altimeter Setting</h4>
+<p>Set the current altimeter setting with the + / &minus; buttons, the slider, or by tapping the value to open
+a numeric keypad. If the local altimeter setting is unavailable, tap <strong>Use Field Elev</strong> to set
+the altimeter from a known field elevation. Airborne, the <span class="pill std">STD</span> button resets the
+altimeter setting to standard pressure (29.92&Prime;Hg / 1013&nbsp;hPa). Toggle between inHg and hPa with the
+unit switch.</p>
+
+<h4>Surface Temperature</h4>
+<p>When shown, set the surface temperature to refine the reference-altitude correction. (Available on devices
+and configurations that use the temperature correction.)</p>
+
+<h4>Field Controls &mdash; Field Elevation</h4>
+<p>Field Elevation is the airport elevation used as the reference for landing-mode and GAGL calculations.
+Takeoff elevation is captured automatically on the ground, and on approach the <strong>landing</strong> field
+elevation is set automatically from the worldwide airport database for your destination &mdash; the label
+reads <em>Landing Elev &mdash; Auto (Airport DB)</em>. No manual entry is required in normal use.</p>
+<p>The Field Controls remain available as a manual override whenever you want to set the elevation yourself:
+adjust the Takeoff/Landing Elevation with the + / &minus; controls, or tap <strong>DFLT</strong> to load your
+saved default field elevation. A manual entry freezes the automatic value; automatic capture re-arms once
+you&rsquo;re back on the ground.</p>
+
+<!-- ============================================================ -->
+<h2 id="damda">Setting DA/MDA Minimums</h2>
+
+<div class="box caution">
+  <span class="label">!! ATTENTION !!</span>
+  The DA/MDA alerting feature is for <strong>REFERENCE ONLY</strong>. You must still verify all IFR minimums
+  with a properly installed and certified altimeter. It is <u>highly recommended</u> that you practice with
+  DA/MDA in VFR conditions before using it while flying IFR.
+</div>
+
+<p>Tap <span class="pill damda">DA/MDA</span>, enter the published DA or MDA, and tap
+<span class="pill arm">ARM</span>. AltitudeAlert generates an alert at 100&prime; above minimums and again at
+minimums. Setting the destination Field Elevation correctly is important for accurate results.</p>
+
+<p class="small">Note: DA/MDA alerting is <strong>not available</strong> when GPS Altitude Reference is ON.</p>
+
+<!-- ============================================================ -->
+<h2 id="gps-reference">GPS Altitude Reference</h2>
+
+<p>By default AltitudeAlert uses <strong>Barometric Altitude Reference</strong> (most accurate). You can switch
+to <strong>GPS Altitude Reference</strong> in the iOS Settings page. This is intended for a few specific cases
+&mdash; for example, pressurized aircraft, or devices without a barometric sensor (where it is forced ON
+automatically).</p>
+
+<div class="box">
+  <span class="label">NOTE</span>
+  Switching GPS Altitude Reference in the iOS Settings app now takes effect as soon as you return to
+  AltitudeAlert &mdash; the Barometric engine is inhibited and the locationManager becomes the altitude
+  source (the display reads <strong>Ref Alt &mdash; GPS</strong>). Switching back returns you to Barometric.
+</div>
+
+<p>The first time you confirm GPS Altitude Reference, AltitudeAlert asks you to acknowledge the selection.
+Because GPS altitude can differ from the aircraft altimeter when atmospheric conditions aloft differ from the
+surface, occasionally an erroneous alert may occur; verify the altimeter setting, then use the Altitude
+&ldquo;Quick Sync&rdquo; touch zone to correct any residual error.</p>
+
+<!-- IMAGE PLACEHOLDER: SELECTOR / Controls in GPS reference (Ref Alt — GPS) -->
+
+<!-- ============================================================ -->
+<h2 id="agl">GAGL Proximity Alert <span class="small">(new in 3.4)</span></h2>
+
+<p>The <strong>GAGL Proximity Alert</strong> (GPS Above Ground Level) is an independent ground-proximity callout
+that announces when you climb or descend through a selected height above ground level (AGL). It runs on its
+own &mdash; in the foreground and the background &mdash; whether or not you have started standard altitude
+alerting.</p>
+
+<div class="box new">
+  <span class="label">HOW IT&rsquo;S DIFFERENT</span>
+  GAGL Proximity Alert is completely separate from SELECTOR / standard alerting. You do not need to select an
+  altitude or start alerting for it to work &mdash; just enable it and make sure field elevation is available.
+  When GAGL is enabled it also becomes the single voice near the ground: the standard Landing-Mode 1000&prime;
+  and 500&prime; callouts are suppressed in its favor (see the <a href="#selector-baro">LAND</a> button).
+</div>
+
+<h3>Enabling &amp; configuring</h3>
+<p>Open the <strong>GAGL ALERT</strong> tab (the second tab, just after SELECTOR) and turn on
+<strong>Enable GAGL Alert</strong>. Then choose:</p>
+<ul>
+  <li><strong>Alert Altitude</strong> &mdash; <code>500&prime; AGL</code> or <code>600&prime; AGL</code>.</li>
+  <li><strong>Alert Direction</strong> &mdash; <code>Climb</code>, <code>Descent</code>, or <code>Both</code>.
+      Climb fires once on the way up, Descent once on the way down, Both fires on each crossing.</li>
+</ul>
+<p>When enabled, an <strong>ON</strong> badge appears on the GAGL ALERT tab, and an <span class="pill">INHBT GAGL</span>
+button appears on the SELECTOR screen so you can momentarily inhibit the GAGL callout when desired (it reads
+<span class="pill">GAGL INHBTD</span> while inhibited).</p>
+
+<!-- IMAGE PLACEHOLDER: GAGL ALERT settings tab — enable, altitude, direction, status -->
+
+<h3>Automatic Field Elevation</h3>
+<p>GAGL reference sets itself, and it follows the airplane through the flight:</p>
+<ul>
+  <li><strong>On the ground</strong> &mdash; while stationary or taxiing with usable GPS vertical accuracy,
+      AltitudeAlert captures the field elevation automatically from GPS (smoothed). This happens at departure,
+      and again on rollout at your destination.</li>
+  <li><strong>Airborne</strong> &mdash; AltitudeAlert references the worldwide airport database for your
+      current position. On approach this is your <strong>destination</strong> field, so the descent callout
+      fires at the correct height above the field you&rsquo;re landing at &mdash; not the field you departed.</li>
+</ul>
+<p>No manual entry is required. The GAGL ALERT screen shows the current field-elevation source so you can
+confirm it at a glance:</p>
+<ul>
+  <li><code>Field Elev: 1234&prime; (GPS)</code> &mdash; captured automatically on the ground.</li>
+  <li><code>Field Elev: 1234&prime; (airport DB)</code> &mdash; the nearest airport to your current position,
+      used in flight (your destination on approach).</li>
+  <li><code>Field Elev: 1234&prime; (manual)</code> &mdash; the value set in Controls, used as a fallback.</li>
+  <li><code>not captured</code> &mdash; taxi or hold on the ground briefly to capture it.</li>
+</ul>
+
+<h3>Worldwide airport coverage</h3>
+<p>For the destination case &mdash; when you are airborne and approaching a field &mdash; AltitudeAlert can
+reference a global airport elevation database so GAGL works outside the U.S. as well. This database refreshes
+automatically alongside your NAV Data updates and is kept entirely separate from the published NAV Data used
+for VNAV. You can also refresh it on demand with <strong>Refresh Airport Data</strong> on the GAGL ALERT tab.</p>
+
+<h3>Audio callouts</h3>
+<p>When you cross the selected altitude, AltitudeAlert speaks &ldquo;Five Hundred&rdquo; or &ldquo;Six
+Hundred&rdquo; &mdash; in the foreground (live speech) and in the background (as a spoken notification). A
+banner accompanies the background callout. On a <strong>descent</strong> callout, if Retractable Landing Gear
+is enabled in App Settings, &ldquo;check landing gear down&rdquo; is appended to the GAGL announcement.</p>
+
+<h3>Built-in self-test</h3>
+<p>You can verify the GAGL alert on the ground without flying. On the GAGL ALERT tab, tap
+<strong>Test GAGL Alert</strong>. AltitudeAlert jumps to the SELECTOR screen and simulates a climb and descent
+through your selected altitude, showing a live readout of the simulated GPS altitude, field elevation, and AGL
+value. The readout flashes <strong>ALERT FIRED</strong> at the exact moment the alert triggers, and you hear
+the matching callout &mdash; confirming the alert is tied to the altitude data.</p>
+
+<!-- IMAGE PLACEHOLDER: GAGL self-test live readout on the SELECTOR screen -->
+
+<div class="box caution">
+  <span class="label">*** CAUTION ***</span>
+  GAGL Proximity Alert is an aid to situational awareness only. It depends on GPS altitude and field elevation
+  and is <strong>not</strong> a substitute for a certified terrain awareness system or for see-and-avoid and
+  published procedures. Maintain safe and legal terrain and obstacle clearance at all times.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="alt-hold">ALT HOLD Mode</h2>
+<p>ALT HOLD is a simple alerter for VFR flying and training. Tap the ALT HOLD tab, then
+<strong>TAP TO HOLD ALT</strong> to begin monitoring your current altitude. AltitudeAlert alerts you when you
+exceed the <strong>Deviation Margin</strong> shown on the page. Adjust the margin to suit your flying. The app
+can also launch directly into ALT HOLD mode &mdash; see <a href="#settings">App Settings</a>.</p>
+
+<!-- ============================================================ -->
+<h2 id="alert-margins">Alert Margins</h2>
+
+<p>Two margins control when alerts fire; both are adjustable for your flying style.</p>
+<ul>
+  <li><strong>Alert Margin</strong> &mdash; adjustable 200&prime;&ndash;1000&prime; (default 900&prime;). An
+      altitude alert is generated when this margin is reached from above or below the SELECTOR altitude. With
+      <strong>Alert + Alert Margin</strong> enabled in App Settings, the margin is spoken with the chime
+      (for example, &ldquo;600 to go&rdquo;).</li>
+  <li><strong>Deviation Margin</strong> &mdash; adjustable 100&prime;&ndash;300&prime; (default 200&prime;).
+      A &ldquo;check altitude&rdquo; alert is generated when this margin is exceeded <u>after</u> the Ref Alt
+      is within 100&prime; of the SELECTOR altitude.</li>
+</ul>
+
+<h4>Example</h4>
+<p>Alert Margin 500&prime;, Deviation Margin 200&prime;, SELECTOR 5000&prime;. Climbing through 4500&prime;,
+the Alert Margin is reached and the altitude alert fires (single &ldquo;C&rdquo; chime + amber visual). After
+reaching 5000&prime;, AltitudeAlert watches for deviation; if you drift below 4800&prime;
+(5000 &minus; 200), the &ldquo;check altitude&rdquo; alert fires. Correcting the deviation &mdash; or selecting
+a new altitude &mdash; clears it.</p>
+
+<div class="box caution">
+  <span class="label">*** CAUTION ***</span>
+  Setting the Alert Margin to 200&prime; and the Deviation Margin to 100&prime; can produce nuisance alerts
+  due to the narrow margins. This combination is not recommended for extended use.
+</div>
+
+<!-- ============================================================ -->
+<h2 id="vnav">VNAV (Vertical Navigation)</h2>
+
+<div class="box caution">
+  <span class="label">*** CAUTION ***</span>
+  VNAV guidance is for <strong>REFERENCE ONLY</strong>. Verify all waypoint/altitude clearances with a
+  certified altimeter. VNAV provides <strong>NO TERRAIN OR OBSTACLE CLEARANCE</strong> assurance; you are
+  responsible for safe and legal terrain and obstacle clearance.
+</div>
+
+<p>VNAV lets you navigate vertically from one altitude to another based on conditions you define &mdash; most
+commonly an altitude ATC assigns over a point (a waypoint, navaid, or airport). Tap <strong>VNAV</strong> on
+the SELECTOR page to open the <strong>VNAV Configuration</strong> page.</p>
+
+<h3>Configuration</h3>
+<ol>
+  <li><strong>Waypoint selector</strong> &mdash; choose <strong>Published</strong> (from the NAV database) or
+      <strong>User Defined</strong> (waypoints you enter by lat/long). For published searches, 3-, 4-, and
+      5-character airports, navaids, and fixes are supported. When an airport and navaid share an identifier,
+      prefix the airport with &ldquo;K&rdquo; (e.g., <code>CVG</code> for the VOR, <code>KCVG</code> for the
+      airport).</li>
+  <li><strong>Altitude Constraint</strong> &mdash; the target altitude over the waypoint.</li>
+  <li><strong>Distance Offset</strong> (optional) &mdash; creates an offset waypoint relative to the entered
+      one. A positive offset (+) is <u>after</u> the waypoint; a negative offset (&minus;) is <u>before</u>.
+      Example: &ldquo;10 miles southeast of MILAN&rdquo; on an inbound course is <code>&minus;10</code>. An
+      asterisk (*) marks an offset waypoint, and the displayed distance is to the offset.</li>
+  <li><strong>VNAV Path</strong> &mdash; choose <strong>Fixed Descent Rate</strong> (enter feet-per-minute;
+      dynamic with groundspeed) or <strong>Fixed Glidepath</strong> (enter an angle, e.g., 3.5&deg;; constant
+      and not groundspeed-dependent &mdash; useful to a grass strip using the airport elevation as the
+      constraint).</li>
+</ol>
+<p>When a waypoint, constraint, and path type are entered, the VNAV Data Display shows the data with a green
+<strong>EXEC?</strong> prompt. Tap <strong>EXEC?</strong> to execute and return to the SELECTOR tab with active
+VNAV guidance.</p>
+
+<h3>VNAV Display Guidance</h3>
+<p>Three components:</p>
+<ul>
+  <li><strong>VNAV Glidepath Indicator (VGPI)</strong> &mdash; a Deviation Value (feet from the path,
+      max 9999&prime;+), a Reference Scale (center tick = current vertical position; upper/lower indices =
+      500&prime; above/below), and a magenta diamond <strong>Path Indicator</strong>. The diamond parks at the
+      edge and is hollow when deviation &gt; 500&prime;; within 500&prime; it turns solid and moves toward
+      center.</li>
+  <li><strong>VNAV Data</strong> &mdash; Waypoint/Constraint Data (magenta; <code>OFST</code> and an asterisk
+      shown when offset), VNAV Path Data (green distance to Top-of-Descent and the path type), and Aircraft
+      reference data: <strong>V/S</strong> (vertical speed required if you began descent now) and
+      <strong>V/B</strong> (vertical bearing/angle to the constraint). When V/B equals your chosen glidepath,
+      the VGPI is near center.</li>
+  <li><strong>RESET</strong> &mdash; deletes the active VNAV waypoint/constraint and resets the engine.</li>
+</ul>
+
+<h3>Adding User-Defined Waypoints</h3>
+<p>On the VNAV Configuration page, tap <strong>User Defined</strong>, then enter the latitude and longitude
+(auto-formats as you type) and give it a unique 5-character name. The waypoint is saved for reuse. To clear all
+user waypoints, use <strong>Clear User Waypoint Database</strong> in App Settings.</p>
+
+<h3>Using VNAV &mdash; example</h3>
+<p>Cruising at 10,000&prime; near the CVG VOR, direct MILAN, ATC issues: &ldquo;cross 10 miles southeast of
+MILAN at 8,000&nbsp;ft.&rdquo;</p>
+<ol>
+  <li>Tap VNAV.</li>
+  <li>Ensure <strong>Published</strong> is selected; search <code>MILAN</code>.</li>
+  <li>Enter <code>8000</code> as the Altitude Constraint.</li>
+  <li>Tap Distance Offset; enter <code>&minus;10</code> (southeast of MILAN is before you reach it).</li>
+  <li>Choose a path &mdash; e.g., Fixed Descent Rate <code>500</code> fpm.</li>
+  <li>Verify it matches the clearance (<code>MILAN* @ 8000&prime; OFST &minus;10nm</code>) and tap
+      <strong>EXEC?</strong>.</li>
+</ol>
+<p>About one minute from Top-of-Descent you receive an &ldquo;Approaching VNAV Descent&rdquo; notification;
+begin the descent within ~500&prime; of the path. Within 1&nbsp;nm of the waypoint, VNAV guidance clears and
+resets.</p>
+
+<h3>VNAV climbs</h3>
+<p>VNAV is designed primarily for descents, but provides limited data for a climbing constraint: enter the
+altitude as you would for a descent (a path type is required to activate but is not used for the climb). V/S
+and V/B then show the climb rate/angle required. When the aircraft climbs more than 1&nbsp;nm past the
+constraint, VNAV switches to descent logic.</p>
+
+<!-- ============================================================ -->
+<h2 id="nav-data">NAV Data Updates</h2>
+<p>The published NAV Database (currently U.S. coverage, included at no additional fee) powers VNAV waypoint
+search. Download or update it from the App Settings page or the VNAV Configuration page &mdash; AltitudeAlert
+notifies you when an update is available. Use a strong internet connection before downloading.</p>
+
+<!-- IMAGE PLACEHOLDER: NAV Data status / Download on App Settings & VNAV Configuration -->
+
+<!-- ============================================================ -->
+<h2 id="settings">App Settings (iOS Settings Page)</h2>
+<p>Open the iOS <strong>Settings</strong> app and select <strong>AltitudeAlert</strong>.</p>
+
+<h4>Altitude Hold Mode Primary</h4>
+<p>Default OFF. ON launches the app in ALT HOLD mode; OFF launches in SELECTOR mode.</p>
+
+<h4>GPS Altitude Reference</h4>
+<p>Default OFF. When ON, AltitudeAlert uses GPS rather than the barometric sensor (see
+<a href="#gps-reference">GPS Altitude Reference</a>). On devices without a barometric sensor this is always
+ON. DA/MDA alerting is not available when GPS Altitude Reference is ON.</p>
+
+<h4>Alert + Alert Margin</h4>
+<p>Default OFF. When ON, the alert margin is spoken after the alert chime (for example, &ldquo;600 to go&rdquo;).</p>
+
+<h4>&ldquo;Altitude Acquired&rdquo; Callout</h4>
+<p>Default ON. Announces &ldquo;Altitude Acquired&rdquo; each time the SELECTOR altitude is reached, and again
+when returning after a deviation beyond the Deviation Margin.</p>
+
+<h4>Retractable Landing Gear</h4>
+<p>Default OFF. When ON, adds the &ldquo;Check Landing Gear Down&rdquo; aural alert when Landing Mode is
+engaged.</p>
+
+<h4>Altitude Limit 45900</h4>
+<p>Default OFF (max selectable 17,900&prime;). ON raises the limit to 45,900&prime; (FL459). The alerting
+algorithms are optimized for use below 18,000&prime;; use caution above.</p>
+
+<h4>VNAV</h4>
+<ul>
+  <li><strong>Reduce VNAV Reset Distance to 0 NM</strong> &mdash; reduces the VNAV reset distance from the
+      active waypoint to 0 NM (normal is 1 NM).</li>
+  <li><strong>Clear User Waypoint Database</strong> &mdash; clears all user-defined waypoints.</li>
+</ul>
+
+<h4>Subscription Info (App Store version)</h4>
+<p>Shows Purchase Date and Renew Date. Subscriptions auto-renew; cancel any time in your Apple Account
+settings at least 24 hours before the renew date.</p>
+
+<h4>App Info</h4>
+<p>Current app version, build number, Terms &amp; Conditions, Privacy Policy, and Acknowledgements.</p>
+
+<h4>Reset ALL Settings and Alerts</h4>
+<p>Resets the app to factory defaults, including subscription status (you will need to Restore Purchases).
+Only do this if the app is behaving abnormally.</p>
+
+<!-- ============================================================ -->
+<h2 id="bg-alerts">iOS Background Alerts Table</h2>
+<p>How alerts are delivered when AltitudeAlert is in the background. Visual &ldquo;Alert/Banner&rdquo; refers to
+the style chosen in iOS Settings.</p>
+
+<table>
+  <thead><tr><th>Alert</th><th>Visual (Banner)</th><th>Aural</th></tr></thead>
+  <tbody>
+    <tr><td>Standard Altitude Alert chime</td><td class="ck">&times;</td><td class="ck">&times;</td></tr>
+    <tr><td>&ldquo;Check Altitude&rdquo;</td><td class="ck">&times;</td><td class="ck">&times;</td></tr>
+    <tr><td>&ldquo;Altitude Acquired&rdquo;</td><td class="ck">&times;</td><td class="ck">&times;</td></tr>
+    <tr><td>&ldquo;Pilot Oxygen Required&rdquo;</td><td class="ck">&times;</td><td class="ck">&times;</td></tr>
+    <tr><td>&ldquo;Passenger Oxygen Required&rdquo;</td><td class="ck">&times;</td><td class="ck">&times;</td></tr>
+    <tr><td>&ldquo;Approaching VNAV Descent&rdquo;</td><td class="ck">&times;</td><td class="ck">&times;</td></tr>
+    <tr><td>&ldquo;1000 ft. Above Touchdown&rdquo;</td><td class="ck"></td><td class="ck">&times;</td></tr>
+    <tr><td>&ldquo;500 ft. Above Touchdown. Check Landing Gear Down&rdquo;</td><td class="ck"></td><td class="ck">&times;</td></tr>
+    <tr><td>&ldquo;500 ft. Above Touchdown&rdquo;</td><td class="ck"></td><td class="ck">&times;</td></tr>
+    <tr><td>&ldquo;Approaching Minimums&rdquo;</td><td class="ck"></td><td class="ck">&times;</td></tr>
+    <tr><td>&ldquo;Approaching Minimums. Check Landing Gear Down&rdquo;</td><td class="ck"></td><td class="ck">&times;</td></tr>
+    <tr><td>&ldquo;Minimums&rdquo;</td><td class="ck">&times;</td><td class="ck">&times;</td></tr>
+    <tr><td>GAGL Proximity Alert &mdash; &ldquo;Five/Six Hundred&rdquo; (descent adds &ldquo;Check Landing Gear Down&rdquo;) <span class="small">(new)</span></td><td class="ck">&times;</td><td class="ck">&times;</td></tr>
+    <tr><td>Pressure Sensor Failure (iPad)</td><td class="ck">&times;</td><td class="ck">&times;</td></tr>
+    <tr><td>GPS Accuracy Degradation</td><td class="ck">&times;</td><td class="ck">&times;</td></tr>
+    <tr><td>GPS Accuracy Restored</td><td class="ck"></td><td class="ck">&times;</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="troubleshooting">Troubleshooting</h2>
+
+<h3>Reference altitude accuracy issues</h3>
+<p>If you receive an inordinate number of accuracy alerts (&ldquo;ACCY LOW&rdquo;, &ldquo;ALT INVLD&rdquo;):</p>
+<ul>
+  <li>Restart the device.</li>
+  <li>Perform a force-restart (see Apple&rsquo;s support site for your model).</li>
+  <li>Ensure the device has an unobstructed view of the sky.</li>
+  <li>Keep the device away from anything emitting a strong electrical field &mdash; heated windows are the most
+      common culprit.</li>
+</ul>
+
+<h3>GPS Altitude Reference won&rsquo;t switch</h3>
+<p>Toggle GPS Altitude Reference in the iOS Settings app and return to AltitudeAlert; the change now applies on
+return. If the display still shows the previous reference, fully background and reopen the app.</p>
+
+<h3>GAGL Alert isn&rsquo;t firing</h3>
+<p>Confirm GAGL Alert is enabled, the GAGL ALERT badge is showing, and a field elevation is available (the GAGL
+ALERT screen shows the source). On the ground, taxi or hold briefly with a clear view of the sky so GPS can
+capture field elevation. Use <strong>Test GAGL Alert</strong> to verify the alert path.</p>
+
+<p class="updated">AltitudeAlert User Guide &middot; Version 3.4</p>
+
+</div>
+</body>
+</html>

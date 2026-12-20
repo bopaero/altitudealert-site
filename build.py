@@ -99,7 +99,7 @@ def main():
         meta = {k.strip(): v.strip() for k, v in meta.items()}
         path = meta["path"]
         nav = {k: (' aria-current="page"' if path == v else "") for k, v in
-               {"nav_home": "/", "nav_support": "/how-to-and-support/", "nav_about": "/about/", "nav_contact": "/contact/"}.items()}
+               {"nav_home": "/", "nav_support": "/how-to-and-support/", "nav_guide": "/guide/", "nav_about": "/about/", "nav_contact": "/contact/"}.items()}
         page = layout
         page = page.replace("{{content}}", text[m.end():])
         page = page.replace("{{pageTitle}}", esc(meta["title"]))
@@ -113,6 +113,7 @@ def main():
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(rebase(fill(page)))
         print("built", path)
+    build_guide(layout)
     for old, new in REDIRECTS.items():
         dest = OUT / (old.strip("/") + ("/index.html" if old.endswith("/") else ""))
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -128,6 +129,38 @@ def main():
     if nf.exists():
         (OUT / "404.html").write_text(nf.read_text())
         shutil.rmtree(nf.parent)
+
+
+def build_guide(layout):
+    """guide/guide.html -> /guide/ (site design) + /guide/app.html (verbatim, for the app)."""
+    src = (ROOT / "guide/guide.html").read_text()
+    dest = OUT / "guide"
+    dest.mkdir(parents=True, exist_ok=True)
+    (dest / "app.html").write_text(src)  # byte-for-byte: the app saves and shows this file
+    m = re.search(r'<div class="wrap">(.*)</div>\s*</body>', src, re.S)
+    if not m:
+        sys.exit("build failed: guide/guide.html lost its <div class=\"wrap\"> body")
+    inner = m.group(1)
+    ver = re.search(r'<div class="ver">([^<]*)</div>', inner)
+    inner = re.sub(r'<header class="app">.*?</header>', "", inner, count=1, flags=re.S)
+    head = (
+        '<section class="page-head"><div class="wrap"><h1>User guide</h1>'
+        f'<p class="page-lede">{ver.group(1).replace("User Guide &middot; ", "") if ver else ""} '
+        'for iPhone and iPad.</p></div></section>'
+    )
+    page = layout.replace("{{content}}", head + '<article class="wrap guide">' + inner + "</article>")
+    page = page.replace("{{pageTitle}}", "User guide")
+    page = page.replace("{{pageDescription}}", "The complete AltitudeAlert user guide: setup, SELECTOR, VNAV, ALT HOLD, minimums, GAGL, settings and troubleshooting.")
+    page = page.replace("{{canonical}}", data["siteUrl"] + "/guide/")
+    page = page.replace("{{robots}}", '<meta name="robots" content="noindex">' if data["preview"] else "")
+    page = page.replace("{{bodyClass}}", "guide-page")
+    for k in ("nav_home", "nav_support", "nav_about", "nav_contact"):
+        page = page.replace("{{" + k + "}}", "")
+    page = page.replace("{{nav_guide}}", ' aria-current="page"')
+    # Fill layout placeholders only: split so guide text is never treated as a template.
+    before, after = page.split(inner, 1)
+    (dest / "index.html").write_text(rebase(fill(before) + inner + fill(after)))
+    print("built /guide/ and /guide/app.html")
 
 
 if __name__ == "__main__":

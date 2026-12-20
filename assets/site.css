@@ -1,5 +1,8 @@
 /* AltitudeAlert: daylight cockpit panel.
    One bold element (the hero selector); everything else quiet. */
+/* Barlow's prime (′ ″) carries a wide right sidebearing; borrow just those glyphs. */
+@font-face { font-family: "Primes"; src: local("Helvetica Neue"), local("HelveticaNeue"), local("Arial"); unicode-range: U+2032-2033; }
+
 :root {
   --panel: #4E5B61;      /* 737 panel grey-blue */
   --panel-deep: #3A454A;
@@ -15,8 +18,8 @@
   --app-green: #2BD94A;
   --app-magenta: #C2188F;
 
-  --display-font: "Barlow Condensed", "Arial Narrow", sans-serif;
-  --body-font: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --display-font: "Primes", "Barlow Condensed", "Arial Narrow", sans-serif;
+  --body-font: "Primes", "Barlow", "Helvetica Neue", Arial, sans-serif;
 
   --step--1: 0.875rem;
   --step-0: 1.0625rem;
@@ -287,3 +290,35 @@ fieldset > .hint { margin: -0.4rem 0 0.9rem; }
   .contact-aside { order: -1; }
 }
 @media (max-width: 34rem) { .field-row { grid-template-columns: 1fr; } }
+
+/* User guide (content comes verbatim from guide/guide.html) */
+.guide { max-width: 46rem; margin-left: max(1.5rem, calc((100% - var(--wrap)) / 2 + 1.5rem)); padding: clamp(2rem, 5vw, 3rem) 1.5rem clamp(3rem, 7vw, 5rem) 0; }
+.guide h2 { font-size: var(--step-3); margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); scroll-margin-top: 1rem; }
+.guide h3 { font-size: var(--step-2); margin-top: 2rem; }
+.guide h4 { font-size: var(--step-1); margin-top: 1.5rem; }
+.guide ul, .guide ol { padding-left: 1.3rem; }
+.guide li { margin-bottom: 0.35rem; }
+.guide .lead { font-size: var(--step-1); color: var(--ink-soft); }
+.guide .small, .guide .kbd-row { font-size: var(--step--1); color: var(--ink-soft); }
+.guide .updated { font-size: var(--step--1); color: var(--ink-soft); margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
+.guide code, .guide .pill { background: #E1E6E5; border-radius: 4px; padding: 0.05em 0.4em; font: 600 0.9em/1 var(--display-font); letter-spacing: 0.03em; }
+/* Pills mirror the app's own button colors */
+.guide .pill { color: #fff; }
+.guide .pill.land { background: var(--app-magenta); }
+.guide .pill.damda, .guide .pill.std { background: #1F6FE5; }
+.guide .pill.cx { background: #B3261E; }
+.guide .pill.arm { background: #1E8E3E; }
+.guide .box { background: var(--paper); border: 1px solid var(--rule); border-left: 6px solid var(--panel); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
+.guide .box .label { display: block; font: 600 var(--step-1)/1.2 var(--display-font); margin-bottom: 0.4rem; }
+.guide .box.caution { border-left-color: var(--amber); background: #FFF7E6; }
+.guide .box.new { border-left-color: var(--app-green); }
+.guide nav.toc { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 1.25rem 1.5rem; margin: 1.5rem 0 1rem; }
+.guide nav.toc > strong { font: 600 var(--step-1)/1 var(--display-font); }
+.guide nav.toc ol { margin: 0.75rem 0 0; columns: 2 16rem; column-gap: 2rem; }
+.guide nav.toc li { break-inside: avoid; }
+.guide table { border-collapse: collapse; width: 100%; margin: 1.5rem 0; font-size: var(--step--1); background: var(--paper); }
+.guide th, .guide td { border: 1px solid var(--rule); padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; }
+.guide th { background: #E1E6E5; font-weight: 600; }
+.guide td.ck { text-align: center; font-weight: 700; }
+.guide hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
+@media (max-width: 52rem) { .guide { margin-left: 0; padding-left: 1.5rem; } .guide table { display: block; overflow-x: auto; } }

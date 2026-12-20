@@ -18,7 +18,7 @@
 
   "contactEmail": "ray@altitudealertapp.com",
   "supportEndpoint": "https://altitudealert-support.compilotrc.workers.dev",
-  "userGuideUrl": "https://altitudealertguide.bopaero.com/",
+  "userGuideUrl": "/guide/",
   "userGuidePdf": "/assets/guides/AltitudeAlert-V3-User-Guide-v3.3.pdf",
   "ipadV2GuidePdf": "/assets/guides/Altitude-Alert-User-Guide-for-iPad-2.2.5.pdf",
 
