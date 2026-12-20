@@ -1,7 +1,7 @@
 {
   "_readme": "Everything on the site that changes with app releases lives here. Edit, commit, push: the site rebuilds itself.",
 
-  "preview": true,
+  "preview": false,
   "siteUrl": "https://www.altitudealertapp.com",
   "customDomain": "www.altitudealertapp.com",
 
