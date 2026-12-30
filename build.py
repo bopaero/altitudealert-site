@@ -137,7 +137,7 @@ def main():
 # The website's menu on the guide pages. They have their own design, so it brings its own few rules, with the same sizes and colors as
 # .masthead in assets/site.css. If you change the menu there, change it here too.
 GUIDE_MENU_CSS = """<style>
-.site-menu{background:#3A454A;color:#E9F2EE;font:16px/1.3 B612,Verdana,sans-serif}
+.site-menu{background:#080B0D;color:#E9F2EE;font:16px/1.3 B612,Verdana,sans-serif}
 .site-menu>div{max-width:72rem;margin:0 auto;padding:0 1.5rem;min-height:4rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem}
 .site-menu a{color:inherit;text-decoration:none}.site-menu .site-brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.125rem}
 .site-menu img{width:36px;height:36px;border-radius:8px}.site-links{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
@@ -174,6 +174,11 @@ def build_guide(layout):
         if text.count("<header>") != 1:
             sys.exit(f"build failed: guide4/{page.name} lost its header")
         text = text.replace("<header>", guide_menu(layout) + "<header>").replace("</head>", GUIDE_MENU_CSS + "</head>", 1)
+        # The website is dark on every device, so its guide always uses the guide's own Night colors and pictures.
+        # In the app, the guide still follows the pilot's Day or Night display.
+        if "(prefers-color-scheme:dark)" not in text or 'content="light dark"' not in text:
+            sys.exit(f"build failed: guide4/{page.name} lost its Night colors")
+        text = text.replace("(prefers-color-scheme:dark)", " all").replace("(prefers-color-scheme: dark)", "all").replace('content="light dark"', 'content="dark"')
         text = text.replace("</head>", '<link rel="icon" href="/assets/img/favicon-192.png" sizes="192x192">\n</head>', 1)
         page.write_text(rebase(text), encoding="utf8")
     (dest / "app.html").write_text(src)  # byte-for-byte: the app saves and shows this file

@@ -1,17 +1,20 @@
-/* AltitudeAlert: daylight cockpit panel.
+/* AltitudeAlert: a dark cockpit, like the app at night. The sections take turns between two darks, --page and --paper,
+   and the top of each page is a panel grey. There is no light version: every page is dark on every device.
    One bold element (the hero selector); everything else quiet. */
 /* B612, the same font as the app. It has two weights: 400 and 700. A weight of 600 is drawn with the bold one, 500 with the regular one. */
 @font-face { font-family: "B612"; src: url(/assets/fonts/B612-Regular.ttf); font-weight: 400; font-display: swap; }
 @font-face { font-family: "B612"; src: url(/assets/fonts/B612-Bold.ttf); font-weight: 700; font-display: swap; }
 
 :root {
-  --panel: #4E5B61;      /* 737 panel grey-blue */
-  --panel-deep: #3A454A;
-  --page: #EEF1F0;       /* cool light grey, not cream */
-  --paper: #FFFFFF;
-  --ink: #1D2528;
-  --ink-soft: #4A565B;
-  --rule: #CDD4D3;
+  color-scheme: dark;    /* the browser's own parts, such as menus and scroll bars, are dark too */
+  --panel: #2F3B41;      /* 737 panel grey-blue, at night: the top of each page */
+  --panel-deep: #080B0D; /* the menu and the foot of the page */
+  --page: #0E1316;       /* the darker sections */
+  --paper: #1A2226;      /* the lighter sections, cards and form fields */
+  --ink: #EEF3F1;
+  --ink-soft: #B3BFBB;
+  --rule: #36434A;
+  --edge: #6F7F86;       /* the outline of things you can tap or type in */
   --amber: #F2A51A;      /* caution amber: alerts + primary action only */
   --amber-ink: #3B2A00;
   --display: #E9F2EE;    /* selector window digits */
@@ -114,7 +117,7 @@ p, ul, ol, dl, blockquote, figure { margin: 0 0 1em; }
 .features { padding: clamp(3rem, 7vw, 5.5rem) 0; }
 .features > .wrap > h2 { margin-bottom: 2rem; }
 .feature { display: grid; grid-template-columns: minmax(12rem, 18rem) 1fr; gap: clamp(1.5rem, 5vw, 4rem); align-items: start; padding: 2.5rem 0; border-top: 1px solid var(--rule); }
-.feature-shot img { border-radius: 22px; box-shadow: 0 10px 28px rgba(29, 37, 40, 0.22); background: var(--scope); }
+.feature-shot img { border-radius: 22px; box-shadow: 0 0 0 1px #46545B; background: var(--scope); } /* a thin edge: a shadow doesn't show on dark */
 .feature-text { max-width: 36rem; }
 .feature-text h3 + p { margin-top: 0; }
 .feature-text p + h3 { margin-top: 1.75rem; }
@@ -232,24 +235,24 @@ details > :not(summary) { margin-left: 0; }
 .support-form fieldset { border: 0; padding: 0; margin: 0 0 2.25rem; min-width: 0; }
 .support-form legend { font: 600 var(--step-2)/1.1 var(--display-font); padding: 0; margin-bottom: 0.9rem; }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.5rem; }
-.choices label { display: flex; gap: 0.6rem; align-items: center; padding: 0.75rem 0.9rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; cursor: pointer; }
-.choices label:has(input:checked) { border-color: var(--panel); box-shadow: inset 0 0 0 1px var(--panel); }
-.choices input { accent-color: var(--panel); width: 1.1rem; height: 1.1rem; margin: 0; }
+.choices label { display: flex; gap: 0.6rem; align-items: center; padding: 0.75rem 0.9rem; background: var(--paper); border: 1px solid var(--edge); border-radius: 6px; cursor: pointer; }
+.choices label:has(input:checked) { border-color: var(--display); box-shadow: inset 0 0 0 1px var(--display); }
+.choices input { accent-color: var(--display); width: 1.1rem; height: 1.1rem; margin: 0; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.25rem; }
 .field { margin-bottom: 1.1rem; }
 .field label { display: block; font-weight: 600; margin-bottom: 0.35rem; }
 .opt { font-weight: 400; color: var(--ink-soft); font-size: var(--step--1); margin-left: 0.25rem; }
 .support-form input[type=text], .support-form input[type=email], .support-form select, .support-form textarea {
   width: 100%; font: inherit; color: var(--ink); background: var(--paper);
-  border: 1px solid #AEB9B7; border-radius: 6px; padding: 0.65rem 0.75rem;
+  border: 1px solid var(--edge); border-radius: 6px; padding: 0.65rem 0.75rem;
 }
 .support-form textarea { resize: vertical; line-height: 1.45; }
-.support-form ::placeholder { color: #8D9895; }
-.support-form [aria-invalid="true"] { border-color: #B3261E; box-shadow: inset 0 0 0 1px #B3261E; }
+.support-form ::placeholder { color: #95A29E; }
+.support-form [aria-invalid="true"] { border-color: #FF7A72; box-shadow: inset 0 0 0 1px #FF7A72; }
 .hint { font-size: var(--step--1); color: var(--ink-soft); margin: 0.35rem 0 0; }
 fieldset > .hint { margin: -0.4rem 0 0.9rem; }
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
-.form-errors { background: #FCE8E6; border-left: 4px solid #B3261E; padding: 0.9rem 1.1rem; border-radius: 4px; margin-bottom: 1rem; }
+.form-errors { background: #3A1614; border-left: 4px solid #FF7A72; padding: 0.9rem 1.1rem; border-radius: 4px; margin-bottom: 1rem; }
 .form-errors ul { margin: 0.35rem 0 0; padding-left: 1.2rem; }
 .form-status { min-height: 1.5em; }
 .form-status.ok { background: var(--paper); border-left: 6px solid var(--app-green); padding: 1rem 1.2rem; border-radius: 4px; }
@@ -274,16 +277,16 @@ fieldset > .hint { margin: -0.4rem 0 0.9rem; }
 .guide .lead { font-size: var(--step-1); color: var(--ink-soft); }
 .guide .small, .guide .kbd-row { font-size: var(--step--1); color: var(--ink-soft); }
 .guide .updated { font-size: var(--step--1); color: var(--ink-soft); margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule); }
-.guide code, .guide .pill { background: #E1E6E5; border-radius: 4px; padding: 0.05em 0.4em; font: 600 0.9em/1 var(--display-font); letter-spacing: 0.03em; }
+.guide code, .guide .pill { background: #2B363B; border-radius: 4px; padding: 0.05em 0.4em; font: 600 0.9em/1 var(--display-font); letter-spacing: 0.03em; }
 /* Pills mirror the app's own button colors */
 .guide .pill { color: #fff; }
 .guide .pill.land { background: var(--app-magenta); }
 .guide .pill.damda, .guide .pill.std { background: #1F6FE5; }
 .guide .pill.cx { background: #B3261E; }
 .guide .pill.arm { background: #1E8E3E; }
-.guide .box { background: var(--paper); border: 1px solid var(--rule); border-left: 6px solid var(--panel); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
+.guide .box { background: var(--paper); border: 1px solid var(--rule); border-left: 6px solid var(--edge); border-radius: 6px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
 .guide .box .label { display: block; font: 600 var(--step-1)/1.2 var(--display-font); margin-bottom: 0.4rem; }
-.guide .box.caution { border-left-color: var(--amber); background: #FFF7E6; }
+.guide .box.caution { border-left-color: var(--amber); background: #2A2210; }
 .guide .box.new { border-left-color: var(--app-green); }
 .guide nav.toc { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 1.25rem 1.5rem; margin: 1.5rem 0 1rem; }
 .guide nav.toc > strong { font: 600 var(--step-1)/1 var(--display-font); }
@@ -291,7 +294,7 @@ fieldset > .hint { margin: -0.4rem 0 0.9rem; }
 .guide nav.toc li { break-inside: avoid; }
 .guide table { border-collapse: collapse; width: 100%; margin: 1.5rem 0; font-size: var(--step--1); background: var(--paper); }
 .guide th, .guide td { border: 1px solid var(--rule); padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; }
-.guide th { background: #E1E6E5; font-weight: 600; }
+.guide th { background: #2B363B; font-weight: 600; }
 .guide td.ck { text-align: center; font-weight: 700; }
 .guide hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
 @media (max-width: 52rem) { .guide { margin-left: 0; padding-left: 1.5rem; } .guide table { display: block; overflow-x: auto; } }
@@ -299,7 +302,7 @@ fieldset > .hint { margin: -0.4rem 0 0.9rem; }
 /* ---- Version 4 ----
    The demo in the hero is a small copy of the app's flight screen. Its colors are the app's own and mean the same:
    magenta = the altitude you are flying to, green = on altitude, amber = you drifted. Never use them for decoration. */
-.app-face { --mag: #ff8cff; --ok: #37e05c; --amb: #ffc400; background: #07090b; border-radius: 26px; padding: 1rem; font-family: "B612", var(--body-font); color: #fff; box-shadow: 0 0 0 5px #2A3235, 0 18px 40px rgba(20, 28, 31, 0.45); }
+.app-face { --mag: #ff8cff; --ok: #37e05c; --amb: #ffc400; background: #07090b; border-radius: 26px; padding: 1rem; font-family: "B612", var(--body-font); color: #fff; box-shadow: 0 0 0 5px #151B1E, 0 18px 40px rgba(0, 0, 0, 0.5); }
 .sel { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; border: 2px solid var(--mag); border-radius: 8px; background: #2a0a2a; color: var(--mag); padding: 0.35rem 0.9rem; font-weight: 700; }
 .sel span { font-size: 0.8rem; }
 .sel output { font-size: clamp(2.6rem, 6vw, 3.6rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
@@ -325,7 +328,7 @@ fieldset > .hint { margin: -0.4rem 0 0.9rem; }
 .shot-two, .shot-watches { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .shot-watches img { border-radius: 24%/20%; }
 .feature:has(.shot-two), .feature:has(.shot-watches) { grid-template-columns: minmax(16rem, 26rem) 1fr; }
-.screens { background: #07090b; color: var(--display); padding: clamp(3rem, 7vw, 5.5rem) 0; }
+.screens { background: #07090b; /* the same black as its pictures, so their edges don't show */ color: var(--display); padding: clamp(3rem, 7vw, 5.5rem) 0; }
 .screens a { color: inherit; }
 .screens > .wrap > p { max-width: var(--narrow); }
 .screens-grid { display: grid; grid-template-columns: 1.06fr 0.5fr; gap: 2rem 1.5rem; margin: 2rem 0; align-items: end; }
