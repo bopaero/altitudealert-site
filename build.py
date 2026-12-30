@@ -134,11 +134,35 @@ def main():
         shutil.rmtree(nf.parent)
 
 
+# The website's menu on the guide pages. They have their own design, so it brings its own few rules, with the same sizes and colors as
+# .masthead in assets/site.css. If you change the menu there, change it here too.
+GUIDE_MENU_CSS = """<style>
+.site-menu{background:#3A454A;color:#E9F2EE;font:16px/1.3 B612,Verdana,sans-serif}
+.site-menu>div{max-width:72rem;margin:0 auto;padding:0 1.5rem;min-height:4rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.25rem 1rem}
+.site-menu a{color:inherit;text-decoration:none}.site-menu .site-brand{display:flex;align-items:center;gap:.6rem;font-weight:700;font-size:1.125rem}
+.site-menu img{width:36px;height:36px;border-radius:8px}.site-links{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
+.site-links a{padding:.4rem 0;border-bottom:2px solid transparent}.site-links a:hover{border-bottom-color:rgba(233,242,238,.5)}.site-links a[aria-current]{border-bottom-color:#F2A51A}
+@media(max-width:480px){.site-menu>div{padding-top:.6rem}.site-links{gap:.25rem .8rem}.site-links a{font-size:.8125rem}}
+</style>
+"""
+
+
+def guide_menu(layout):
+    """The menu from src/_layout.html, for the guide pages. It is made of div instead of header and nav, because the guide has rules for those."""
+    links = re.search(r'<nav aria-label="Main">(.*?)</nav>', layout, re.S)
+    if not links:
+        sys.exit("build failed: src/_layout.html lost its main menu")
+    links = re.sub(r"\{\{nav_\w+\}\}", "", links.group(1).replace("{{nav_guide}}", ' aria-current="page"')).strip()
+    return ('<div class="site-menu"><div><a class="site-brand" href="/"><img src="/assets/img/icon-512.jpg" alt="">AltitudeAlert</a>'
+            f'<div class="site-links" role="navigation" aria-label="Main">{links}</div></div></div>\n')
+
+
 def build_guide(layout):
     """guide4/ -> /guide/, and guide/guide.html -> /guide/v3/ (site design) + /guide/app.html (verbatim, for 3.4.x)."""
     src = (ROOT / "guide/guide.html").read_text()
     dest = OUT / "guide"
-    # Version 4: its own pages and design, copied by scripts/copy-guide-4.sh. The only change: the title links to the site.
+    # Version 4: its own pages and design, copied by scripts/copy-guide-4.sh. The changes: the title links to the site,
+    # and the website's menu is above it. The copy inside the app has no menu.
     shutil.copytree(ROOT / "guide4", dest)
     for page in dest.glob("*.html"):
         text = page.read_text(encoding="utf8")
@@ -146,6 +170,9 @@ def build_guide(layout):
         if text.count(old) != 1 or text.count(end) != 1:
             sys.exit(f"build failed: guide4/{page.name} lost its title")
         text = text.replace(old, '<a class="brand" href="/" style="color:inherit;text-decoration:none">').replace(end, "User Guide</span></a>")
+        if text.count("<header>") != 1:
+            sys.exit(f"build failed: guide4/{page.name} lost its header")
+        text = text.replace("<header>", guide_menu(layout) + "<header>").replace("</head>", GUIDE_MENU_CSS + "</head>", 1)
         text = text.replace("</head>", '<link rel="icon" href="/assets/img/favicon-192.png" sizes="192x192">\n</head>', 1)
         page.write_text(rebase(text), encoding="utf8")
     (dest / "app.html").write_text(src)  # byte-for-byte: the app saves and shows this file
