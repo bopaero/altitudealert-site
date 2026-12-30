@@ -1,42 +1,41 @@
-<!-- title: Advanced altitude management for pilots | description: AltitudeAlert turns your iPhone or iPad into an altitude preselector with VNAV, minimums, ground proximity and VFR altitude hold alerting. Free for 30 days. | path: / | class: home -->
+<!-- title: Your altitude reminder in the cockpit | description: AltitudeAlert reminds you of your altitude on iPhone, iPad and Apple Watch: altitude alerts, VNAV, minimums, height above the ground and VFR altitude hold. The first month is free. | path: / | class: home -->
 <section class="hero">
   <div class="wrap hero-inner">
     <div class="hero-copy">
       <h1>Never miss an altitude again.</h1>
-      <p class="lede">AltitudeAlert turns your iPhone or iPad into an altitude preselector. Set the altitude you're cleared to, and it calls out as you approach, again when you level off, and whenever you drift.</p>
+      <p class="lede">Set the altitude you're cleared to. AltitudeAlert tells you when you're close, when you're there, and when you drift away. On your iPhone, iPad and Apple Watch.</p>
       <p class="hero-actions">
-        <a class="btn btn-primary" href="{{appStoreUrl}}">Try it free for {{trialDays}} days</a>
-        <a class="btn btn-quiet" href="#overview">Watch the overview</a>
+        <a class="btn btn-primary" href="{{appStoreUrl}}">Try it free for a month</a>
+        <a class="btn btn-quiet" href="#new">See version 4</a>
       </p>
-      <p class="hero-meta">For iPhone and iPad on iOS {{minimumOS}} or later. Then {{priceMonthly}} a month or {{priceYearly}} a year.</p>
+      <p class="hero-meta">Then {{priceMonthly}} a month or {{priceYearly}} a year. Needs iOS {{minimumOS}} or iPadOS {{minimumOS}}.</p>
     </div>
 
-    <div class="mcp" id="selector-demo" aria-label="Try the altitude selector">
-      <div class="mcp-face">
-        <p class="mcp-placard">ALT SEL</p>
-        <div class="mcp-row">
-          <div class="tumbler">
-            <button type="button" class="knob" data-step="1000" aria-label="Thousands up">+</button>
-            <button type="button" class="knob" data-step="-1000" aria-label="Thousands down">−</button>
+    <div class="mcp" id="selector-demo" aria-label="Try the altitude alerts">
+      <div class="app-face">
+        <div class="sel" id="sel-box"><span>Selected altitude</span><output id="sel-readout" aria-live="off">6,000</output></div>
+        <div class="deck">
+          <div class="keys">
+            <button type="button" class="key" data-step="1000" aria-label="Up 1,000 feet">+1,000</button>
+            <button type="button" class="key" data-step="-1000" aria-label="Down 1,000 feet">−1,000</button>
           </div>
-          <output class="mcp-window" id="sel-readout" aria-live="off">9,000</output>
-          <div class="tumbler">
-            <button type="button" class="knob" data-step="100" aria-label="Hundreds up">+</button>
-            <button type="button" class="knob" data-step="-100" aria-label="Hundreds down">−</button>
+          <div class="tape">
+            <canvas id="tape" aria-hidden="true"></canvas>
+            <div class="now" id="now"><span id="cur-alt">3,000</span></div>
+          </div>
+          <div class="keys">
+            <button type="button" class="key" data-step="100" aria-label="Up 100 feet">+100</button>
+            <button type="button" class="key" data-step="-100" aria-label="Down 100 feet">−100</button>
           </div>
         </div>
-        <div class="mcp-status">
-          <div class="mcp-alt"><span class="mcp-label">ALT</span> <span id="cur-alt">5,000</span></div>
-          <div class="annunciator" id="annunciator">ALT ALERT</div>
-        </div>
-        <p class="callout" id="callout" aria-live="polite">Set an altitude, then fly to it.</p>
+        <p class="callout" id="callout" aria-live="polite">You're cleared to 6,000 ft. Set it, then fly.</p>
         <div class="mcp-controls">
-          <button type="button" class="btn btn-panel" id="fly">Fly to altitude</button>
-          <button type="button" class="btn btn-panel" id="drift" hidden>Drift off altitude</button>
+          <button type="button" class="key key-go" id="fly">Fly to altitude</button>
+          <button type="button" class="key" id="drift" hidden>Drift off altitude</button>
           <label class="sound"><input type="checkbox" id="sound"> Sound</label>
         </div>
       </div>
-      <p class="mcp-caption">A simplified demo of the SELECTOR alerts. In the app you set your own margins.</p>
+      <p class="mcp-caption">A simplified demo, with the alert margins the app starts with. In the app, you set your own.</p>
     </div>
   </div>
 </section>
@@ -51,63 +50,83 @@
   </div>
 </section>
 
-<section class="features" aria-labelledby="features-h">
+<section class="features" id="new" aria-labelledby="features-h">
   <div class="wrap">
-    <h2 id="features-h">What it does</h2>
+    <h2 id="features-h">Version 4 is a new app</h2>
+    <p class="features-lede">Same job, new design. The altitude you selected is always the largest number on the screen.</p>
 
     <div class="feature">
-      <div class="feature-shot"><img src="/assets/shots/iphone-1.png" alt="The SELECTOR screen set to 3,000 feet with VNAV armed" width="390" height="844" loading="lazy"></div>
+      <div class="feature-shot"><img src="/assets/shots4/q-near.jpg" alt="The flight screen near a selected altitude of 6,000 feet" width="640" height="1391"></div>
       <div class="feature-text">
-        <h3>Altitude selector</h3>
-        <p>Dial in your assigned altitude. AltitudeAlert alerts you before you reach it, again when you capture it, and with a Check Altitude alert if you wander outside your deviation margin.</p>
-        <p>Choose a single chime or a chime plus the altitude remaining, and set the alert and deviation margins to suit your airplane.</p>
+        <h3>Select it, then fly to it</h3>
+        <p>You hear a chime as you get close, and “Altitude acquired” when you're there. After that, AltitudeAlert watches for drift.</p>
+        <h3>“Altitude! Altitude! Climb!”</h3>
+        <p>Drift past your margin, and you hear warning tones that no other alert uses. Then the voice tells you which way to go. You choose the margins.</p>
         <h3>Approach minimums</h3>
-        <p>Set your DA or MDA and get an alert 100 feet above minimums and again at minimums.<sup>*</sup></p>
+        <p>Set your DA or MDA and arm it. You hear “Approaching minimums” 100 feet above, and “Minimums” when you reach it.<sup>*</sup></p>
       </div>
     </div>
 
     <div class="feature">
-      <div class="feature-shot"><img src="/assets/shots/iphone-2.png" alt="The VNAV configuration screen with a waypoint, constraint and descent rate" width="390" height="844" loading="lazy"></div>
+      <div class="feature-shot"><img src="/assets/shots4/q-hold.jpg" alt="BASIC mode holding 4,500 feet, on altitude" width="640" height="1391" loading="lazy"></div>
       <div class="feature-text">
-        <h3>VNAV</h3>
-        <p>Plan exactly where, when and how you'll arrive at an altitude. Pick a published or user-defined waypoint, add an altitude constraint and offset, then choose a fixed descent rate or a fixed glidepath. AltitudeAlert shows your top of descent and the time remaining until you reach it.</p>
+        <h3>One tap for VFR</h3>
+        <p>In BASIC mode, level off and tap your altitude. That's all. If you drift, AltitudeAlert tells you. It suits student pilots, formation flying, and airplanes with few instruments.</p>
+        <h3>Height above the ground</h3>
+        <p>GAGL says “Five hundred” or “Six hundred” as you pass that height above the airport, on the climb, the descent or both. It isn't a terrain warning system.</p>
       </div>
     </div>
 
     <div class="feature">
-      <div class="feature-shot"><img src="/assets/shots/iphone-4.png" alt="ALT HOLD mode showing 0 feet of altitude deviation" width="390" height="844" loading="lazy"></div>
+      <div class="feature-shot shot-two"><img src="/assets/shots4/v-route.jpg" alt="A flight plan with crossing altitudes" width="640" height="1391" loading="lazy"><img src="/assets/shots4/v-onpath.jpg" alt="VNAV on path to a crossing at 8,000 feet" width="640" height="1391" loading="lazy"></div>
       <div class="feature-text">
-        <h3>ALT HOLD for VFR flying</h3>
-        <p>One tap and AltitudeAlert holds your current altitude, alerting you if you drift. No setup at all, which makes it a good fit for student pilots, formation flying, and vintage, ultralight and light sport airplanes with minimal instruments.</p>
-        <h3>Ground proximity (GAGL)</h3>
-        <p>New in version 3.4: an independent callout at 500 or 600 feet above ground level on climb, descent or both, even with the app in the background. Field elevation is captured automatically on the ground, and a worldwide airport elevation database covers you beyond the U.S.</p>
+        <h3>VNAV for the whole flight plan</h3>
+        <p>Build a flight plan, or bring it in from your EFB. Set a crossing on any waypoint, and AltitudeAlert tells you when to start down and how you're doing on the way.</p>
+        <p>Only one crossing to make? Set just that one. You don't need a flight plan.</p>
+        <p class="note">Waypoints, arrivals and departures cover the U.S. Airports are worldwide. VNAV is for descents.</p>
       </div>
     </div>
 
-    <div class="feature feature-wide">
-      <div class="feature-shot"><img src="/assets/shots/ipad-2.png" alt="AltitudeAlert running beside an EFB chart app in iPad Split View" width="1400" height="958" loading="lazy"></div>
+    <div class="feature">
+      <div class="feature-shot shot-watches"><img src="/assets/shots4/watch-climb.jpg" alt="Apple Watch: climbing to 10,000 feet, 1,720 to go" width="416" height="496" loading="lazy"><img src="/assets/shots4/watch-cross.jpg" alt="Apple Watch: on altitude, with the next crossing below" width="416" height="496" loading="lazy"></div>
       <div class="feature-text">
-        <h3>Right beside your EFB</h3>
-        <p>On iPad, AltitudeAlert runs alongside or behind the EFB you already use, such as ForeFlight, Garmin Pilot or FlyQ EFB, so your charts stay in front and the alerts keep coming.</p>
-        <p class="note">Shown in Split View with FlightDeck Pro X, a registered trademark of Jeppesen.</p>
+        <h3>New: on your Apple Watch</h3>
+        <p>Your altitude on your wrist, and a tap for the alerts that matter. Three taps always mean the same thing: you left your altitude.</p>
+        <p>It connects straight to your iPhone or iPad by Bluetooth. No Wi‑Fi or internet needed.</p>
       </div>
     </div>
-
-    <h3 class="also-h">Also included</h3>
-    <ul class="also">
-      <li>Automatic alerts at 1,000 and 500 feet above touchdown, with a landing gear reminder for retractables.</li>
-      <li>Supplemental oxygen alerts for the pilot and for passengers.</li>
-      <li>A universal app: one subscription covers your iPhone and your iPad.</li>
-      <li>Barometric or GPS altitude reference. GPS mode corrects for typical GPS altitude error and is the one to use in pressurized airplanes.</li>
-    </ul>
-    <p class="note"><sup>*</sup> Requires a device with a barometric sensor. See <a href="#requirements">requirements</a>.</p>
   </div>
 </section>
 
-<section class="overview" id="overview">
+<section class="screens" aria-labelledby="screens-h">
+  <div class="wrap">
+    <h2 id="screens-h">It fits the way you fly</h2>
+    <p>Full screen, beside your EFB, floating over it, or folded on the glareshield. Your altitudes and alerts are always there. With another app in front, the voice keeps coming.</p>
+    <div class="screens-grid">
+      <figure class="screens-wide"><img src="/assets/shots4/full.jpg" alt="AltitudeAlert on a full iPad screen with the flight plan beside the altitudes" width="1100" height="757" loading="lazy"><figcaption>iPad, full screen</figcaption></figure>
+      <figure><img src="/assets/shots4/split.jpg" alt="AltitudeAlert in half of an iPad screen" width="700" height="998" loading="lazy"><figcaption>iPad, beside your EFB</figcaption></figure>
+      <figure><img src="/assets/shots4/3d-tent.jpg" alt="iPhone Duo standing like a tent" width="1500" height="930" loading="lazy"><figcaption>iPhone Duo, standing</figcaption></figure>
+      <figure><img src="/assets/shots4/3d-laptop.jpg" alt="iPhone Duo half open like a laptop" width="1500" height="930" loading="lazy"><figcaption>iPhone Duo, half open</figcaption></figure>
+    </div>
+    <p><a href="/guide/device.html">Find your device in the user guide</a></p>
+  </div>
+</section>
+
+<section class="more">
   <div class="wrap narrow">
-    <h2>See it fly</h2>
-    {{videos:home}}
+    <h2>Also in version 4</h2>
+    <ul class="also">
+      <li>On the ground, it finds the local altimeter setting for you.</li>
+      <li>Oxygen alerts as you climb through 12,000, 14,000 and 15,000 feet.</li>
+      <li>My alert: one extra altitude of your own, for airspace or a call to make.</li>
+      <li>Day, soft day and night displays.</li>
+      <li>Altitude from the pressure sensor or from GPS, in feet or meters.</li>
+      <li>Practice at home with X‑Plane 12.</li>
+      <li>A complete user guide in the app, with search. It works offline.</li>
+      <li>One subscription for your iPhone, iPad and Apple Watch.</li>
+    </ul>
+    <p>Already flying with version 3? <a href="/guide/version3.html">See what changed</a>, and what is no longer in the app.</p>
+    <p class="note"><sup>*</sup> Minimums need the pressure sensor as your altitude source. AltitudeAlert is a backup to your altimeter. Your airplane's instruments always come first.</p>
   </div>
 </section>
 
@@ -132,10 +151,11 @@
 
 <section class="pricing">
   <div class="wrap narrow">
-    <h2>Free for {{trialDays}} days</h2>
+    <h2>The first month is free</h2>
     <p class="price-line">Then {{priceMonthly}} a month or {{priceYearly}} a year, whichever suits how often you fly.</p>
     <p><a class="btn btn-primary" href="{{appStoreUrl}}">Get AltitudeAlert on the App Store</a></p>
-    <p class="fineprint">Payment is charged to your Apple ID at the end of the free trial. Your subscription renews automatically unless you cancel it at least 24 hours before the end of the current period. Manage or cancel it any time in your App Store account settings. A subscription can't be cancelled partway through an active period.</p>
+    <p>Already subscribed in version 3? There is nothing to buy again.</p>
+    <p class="fineprint">U.S. prices. The free month is for new subscribers. Payment is charged to your Apple Account at the end of the free month. Your subscription renews automatically unless you cancel it at least 24 hours before the end of the current period. Manage or cancel it any time in your App Store account settings.</p>
   </div>
 </section>
 
@@ -144,24 +164,24 @@
     <h2>Requirements</h2>
     <dl class="reqs">
       <div>
-        <dt>Software</dt>
-        <dd>iPhone or iPad running iOS or iPadOS {{minimumOS}} or later. Apple Watch isn't supported.</dd>
+        <dt>iPhone and iPad</dt>
+        <dd>iOS {{minimumOS}} or iPadOS {{minimumOS}}. <a href="/guide/device.html#which-iphones">See which devices</a>. On an older device, version 3.4.1 keeps working if you already have it.</dd>
+      </div>
+      <div>
+        <dt>Apple Watch</dt>
+        <dd>watchOS 11 or later. The watch is optional. It works with your iPhone or your iPad.</dd>
       </div>
       <div>
         <dt>GPS on iPad</dt>
         <dd>Wi‑Fi + Cellular iPads have GPS built in. Wi‑Fi‑only iPads need an external GPS receiver, such as a Bad Elf Pro, Dual XGPS150A or XGPS160, or Garmin GLO or GLO 2. The Appareo Stratus 1, 2 and 3 and the uAvionix Sentry aren't supported as a GPS source.</dd>
       </div>
       <div>
-        <dt>Barometric features</dt>
-        <dd>Minimums alerting and barometric altitude need a device with a barometric sensor. Every iPhone and iPad that runs iOS {{minimumOS}} has one.</dd>
-      </div>
-      <div>
         <dt>Pressurized airplanes</dt>
-        <dd>Cabin pressure throws off barometric readings, so use GPS altitude reference instead.</dd>
+        <dd>The pressure sensor reads the cabin, not your altitude. Use GPS altitude instead.</dd>
       </div>
       <div>
         <dt>If you have a panel preselector</dt>
-        <dd>The SELECTOR mode duplicates a panel-mounted altitude preselector or alerter. ALT HOLD, VNAV, ground proximity and oxygen alerts are useful in any airplane.</dd>
+        <dd>The altitude alerts do the same job as an altitude preselector in your panel. BASIC mode, VNAV, GAGL and oxygen alerts are useful in any airplane.</dd>
       </div>
     </dl>
   </div>

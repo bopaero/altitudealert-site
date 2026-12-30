@@ -14,10 +14,12 @@
 <section class="guides">
   <div class="wrap">
     <h2>User guide</h2>
-    <p>Most questions are answered in the user guide, which covers every screen and setting.</p>
+    <p>Most questions are answered in the user guide. It covers every screen and setting, and you can search it. The same guide is in the app, under SETTINGS, Help and account, and works offline.</p>
     <ul class="guide-links">
       <li><a class="btn btn-primary" href="{{userGuideUrl}}">Read the online user guide</a></li>
-      <li><a href="{{userGuidePdf}}">Download the V3 user guide (PDF, version 3.3)</a></li>
+      <li><a href="/guide/version3.html">Coming from version 3</a></li>
+      <li><a href="/guide/v3/">Version 3 user guide</a></li>
+      <li><a href="{{userGuidePdf}}">Version 3 user guide (PDF, version 3.3)</a></li>
       <li><a href="{{ipadV2GuidePdf}}">iPad V2 user guide (PDF, legacy)</a></li>
     </ul>
   </div>
@@ -25,7 +27,8 @@
 
 <section class="tutorials">
   <div class="wrap">
-    <h2>Tutorial videos</h2>
+    <h2>Videos from version 3</h2>
+    <p>These show the earlier app. The screens have changed in version 4, but the alerts follow the same idea.</p>
     <div class="video-grid">
       {{videos:support}}
     </div>
@@ -37,24 +40,31 @@
     <h2>Troubleshooting</h2>
 
     <details>
-      <summary>I keep getting “Low Accuracy” alerts</summary>
+      <summary>Can my iPhone or iPad run version 4?</summary>
+      <p>Version 4 needs iOS 27 or iPadOS 27. That means iPhone 11 or later, iPhone SE (2nd generation) or later, iPad (9th generation) or later, iPad mini (6th generation) or later, iPad Air (4th generation) or later, and most iPad Pros since 2020. <a href="/guide/device.html#which-ipads">See the full list</a>.</p>
+      <p>If your device can't be updated, keep using version 3.4.1. Don't delete it.</p>
+    </details>
+
+    <details>
+      <summary>What happened to SELECTOR, ALT HOLD and the tabs?</summary>
+      <p>SELECTOR is now ADVANCED and ALT HOLD is now BASIC. <a href="/guide/version3.html">Coming from version 3</a> shows the old and new screens beside each other, and what is no longer in the app.</p>
+    </details>
+
+    <details>
+      <summary>I don't hear an alert</summary>
+      <p>Open SETTINGS, Alerts, Test alerts, and tap PLAY ALL. Then see <a href="/guide/alerts.html#no-sound">If you don't hear an alert</a>.</p>
+    </details>
+
+    <details>
+      <summary>The app says GPS LOW, NO GPS or “GPS accuracy degraded”</summary>
       <p>Restart the device. A <a href="https://support.apple.com/en-us/HT201559">forced restart</a> usually clears GPS problems. Then open AltitudeAlert and try again.</p>
       <p>If the alerts continue, make sure the device has a clear view of the sky, and keep it away from anything that gives off a strong electrical field. Heated windshields are the most common culprit.</p>
     </details>
 
     <details>
       <summary>How do I run AltitudeAlert beside my EFB on iPad?</summary>
-      <p>Use Split View or Slide Over to keep AltitudeAlert on screen next to your EFB, or in the background while your EFB is in front. The <a href="#video-TVxb3oV4r48">Slide Over video</a> above walks through it, and the user guide covers the current iPadOS steps.</p>
-      <p>On older iPads, multitasking is available on iPad Air or newer, iPad mini 2 or newer, and any iPad Pro. If your iPad supports it but it isn't working, check that multitasking is turned on:</p>
-      <ul>
-        <li>iPadOS 13 or later: Settings → Home Screen &amp; Dock → Multitasking → Allow Multiple Apps.</li>
-        <li>iOS 12 or earlier: Settings → General → Multitasking → Allow Multiple Apps.</li>
-      </ul>
-      <p>If you don't see the Multitasking option, your iPad doesn't support it.</p>
-      <div class="shot-pair">
-        <img src="/assets/img/multitask-3.png" alt="iPadOS 13 Settings, Home Screen and Dock, Multitasking" loading="lazy">
-        <img src="/assets/img/multitask-4.png" alt="iPadOS 13 Multitasking settings with Allow Multiple Apps turned on" loading="lazy">
-      </div>
+      <p>Put the two apps side by side, float AltitudeAlert over your EFB, or leave it in the background. You hear every alert either way. The guide shows <a href="/guide/device.html#ipad">each layout and how to set it up</a>.</p>
+      <p>If you can't open two apps at once, open the iPad's Settings app, tap Multitasking &amp; Gestures, and choose Windowed Apps or Stage Manager.</p>
     </details>
 
     <p class="faq-more">Still stuck? <a href="/contact/">Send me a question</a> and I'll get back to you.</p>

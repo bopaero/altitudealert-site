@@ -1,4 +1,4 @@
-// AltitudeAlert site: hero selector demo + click-to-load videos.
+// AltitudeAlert site: flight screen demo in the hero, click-to-load videos, and the support form.
 (function () {
   "use strict";
 
@@ -16,137 +16,148 @@
     });
   });
 
-  // ---- Selector demo ----
+  // ---- Flight screen demo (version 4) ----
+  // A small copy of the app's ADVANCED screen: the selected altitude, the altitude on a tape, and the alerts on the way.
+  // The numbers are the ones the app starts with, and the sounds are the app's own.
   var demo = document.getElementById("selector-demo");
   if (!demo) return;
 
-  var MARGIN = 1000;     // alert this far before the selected altitude
-  var DEVIATION = 200;   // Check Altitude beyond this
-  var MAX = 45900, MIN = 0;
+  var MARGIN = 900;      // Altitude alert: the first chime, this far before
+  var CLOSE = 200;       // the second chime
+  var DEVIATION = 200;   // Deviation alert: this far off after reaching it
+  var MAX = 17900, MIN = 0;
+  var SCALE = 0.16;      // tape: pixels for one foot
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var readout = document.getElementById("sel-readout");
-  var curEl = document.getElementById("cur-alt");
-  var ann = document.getElementById("annunciator");
-  var callout = document.getElementById("callout");
-  var flyBtn = document.getElementById("fly");
-  var driftBtn = document.getElementById("drift");
-  var soundBox = document.getElementById("sound");
+  var $ = function (id) { return document.getElementById(id); };
+  var readout = $("sel-readout"), box = $("sel-box"), now = $("now"), curEl = $("cur-alt"), canvas = $("tape");
+  var callout = $("callout"), flyBtn = $("fly"), driftBtn = $("drift"), soundBox = $("sound");
 
-  var sel = 9000, cur = 5000, raf = null, alerted = false, captured = false;
+  // sel = selected altitude, cur = altitude now, reached = has been at sel, off = drifted past the margin,
+  // first and second = which chimes have sounded, raf = the running animation
+  var sel = 6000, cur = 3000, reached = false, off = false, first = false, second = false, raf = null;
   var fmt = function (n) { return Math.round(n).toLocaleString("en-US"); };
 
-  function render() {
-    readout.textContent = fmt(sel);
-    curEl.textContent = fmt(cur);
+  // The tape: a line every 100 ft, a number every 500 ft, and the magenta marker at the selected altitude
+  function drawTape() {
+    var w = canvas.clientWidth, h = canvas.clientHeight, r = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(w * r)) { canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); }
+    var c = canvas.getContext("2d"), span = h / 2 / SCALE;
+    c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h);
+    c.strokeStyle = c.fillStyle = "#fff"; c.lineWidth = 1.5; c.font = "14px B612, sans-serif"; c.textBaseline = "middle";
+    for (var a = Math.max(0, Math.ceil((cur - span) / 100) * 100); a <= cur + span; a += 100) {
+      var y = h / 2 - (a - cur) * SCALE, big = a % 500 === 0;
+      c.beginPath(); c.moveTo(10, y); c.lineTo(big ? 24 : 17, y); c.stroke();
+      if (big) c.fillText(fmt(a), 32, y);
+    }
+    // off the tape, the marker waits at the edge
+    var m = Math.max(12, Math.min(h - 12, h / 2 - (sel - cur) * SCALE));
+    c.fillStyle = "#ff8cff"; c.beginPath(); c.moveTo(0, m - 11); c.lineTo(12, m); c.lineTo(0, m + 11); c.fill();
   }
 
-  function light(on, flash) {
-    ann.classList.toggle("lit", on);
-    ann.classList.remove("flash");
-    if (on && flash && !reduced) { void ann.offsetWidth; ann.classList.add("flash"); }
+  function render() {
+    var d = Math.abs(sel - cur);
+    readout.textContent = fmt(sel);
+    curEl.textContent = fmt(Math.round(cur / 10) * 10);          // to the nearest 10 ft, as in the app
+    box.classList.toggle("there", reached);
+    now.className = "now" + (off ? " off" : reached && d <= 100 ? " on" : !reached && d <= MARGIN ? " near" : "");
+    drawTape();
   }
 
   // Sound is opt-in and only ever follows a button press.
-  var ctx = null;
-  function chime() {
+  var sounds = {};
+  function play(name, words) {
     if (!soundBox.checked) return;
-    try {
-      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-      [880, 660].forEach(function (hz, i) {
-        var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + i * 0.28;
-        o.frequency.value = hz; o.type = "sine";
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-        o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + 0.55);
-      });
-    } catch (e) { /* no audio available */ }
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    function talk() {
+      if (!words || !("speechSynthesis" in window)) return;
+      var u = new SpeechSynthesisUtterance(words); u.lang = "en-US";
+      if (name === "warning") { u.rate = 1.2; u.pitch = 1.35; }  // more urgent, as in the app
+      speechSynthesis.speak(u);
+    }
+    if (!name) { talk(); return; }
+    var s = sounds[name] = sounds[name] || new Audio(soundBase + name + ".wav");
+    s.currentTime = 0; s.onended = talk; s.play().catch(talk);
   }
-  function say(text) {
-    if (!soundBox.checked || !("speechSynthesis" in window)) return;
-    var u = new SpeechSynthesisUtterance(text); u.rate = 1.05;
-    setTimeout(function () { speechSynthesis.speak(u); }, 550);
-  }
+  // beside this script, wherever the site is served from
+  var soundBase = (document.querySelector('script[src*="site.js"]').src.replace(/site\.js.*$/, "")) + "sounds/";
 
-  function setCallout(html) { callout.innerHTML = html; }
-
+  function say(html) { callout.innerHTML = html; }
+  function flash() { box.classList.remove("flash"); if (!reduced) { void box.offsetWidth; box.classList.add("flash"); } }
   function stop() { if (raf) cancelAnimationFrame(raf); raf = null; }
 
+  // Moves the altitude to `target` at `rate` ft a second, and calls onStep on the way
   function animateTo(target, rate, onStep, onDone) {
     stop();
     if (reduced) { cur = target; onStep(); render(); onDone(); return; }
     var last = performance.now();
-    function tick(now) {
-      var dt = Math.min(0.05, (now - last) / 1000); last = now;
-      var dir = Math.sign(target - cur), next = cur + dir * rate * dt;
-      cur = (dir > 0 ? Math.min(next, target) : Math.max(next, target));
+    function tick(t) {
+      var dt = Math.min(0.05, (t - last) / 1000), dir = Math.sign(target - cur), next = cur + dir * rate * dt; last = t;
+      cur = dir > 0 ? Math.min(next, target) : Math.max(next, target);
       onStep(); render();
       if (cur === target) { raf = null; onDone(); } else { raf = requestAnimationFrame(tick); }
     }
     raf = requestAnimationFrame(tick);
   }
 
+  function reach() {
+    reached = true; off = false; box.classList.remove("flash");
+    play(null, "Altitude acquired");
+    say("<q>Altitude acquired.</q> Now it watches for drift.");
+    flyBtn.hidden = true; flyBtn.disabled = false; driftBtn.hidden = false; render();
+  }
+
   function fly() {
-    if (sel === cur) { setCallout("You're already at " + fmt(sel) + " feet. Dial in a new altitude."); return; }
-    captured = false;
-    alerted = Math.abs(sel - cur) <= MARGIN;  // starting inside the margin: no approach alert
-    light(false);
-    driftBtn.hidden = true;
-    flyBtn.disabled = true;
-    var climbing = sel > cur;
-    setCallout((climbing ? "Climbing" : "Descending") + " to " + fmt(sel) + " feet…");
-    animateTo(sel, 1400, function () {
-      if (!alerted && Math.abs(sel - cur) <= MARGIN) {
-        alerted = true;
-        light(true, true);
-        chime();
-        setCallout("Approaching: chime at " + fmt(MARGIN) + " feet to go.");
-      }
-    }, function () {
-      captured = true;
-      light(false);
-      chime(); say("Altitude acquired");
-      setCallout("<q>Altitude acquired.</q> Level at " + fmt(sel) + " feet.");
-      flyBtn.disabled = false;
-      driftBtn.hidden = false;
-    });
+    if (sel === cur) { reach(); return; }
+    driftBtn.hidden = true; flyBtn.hidden = false; flyBtn.disabled = true;
+    var gone = Math.abs(sel - cur);
+    first = gone <= MARGIN; second = gone <= CLOSE;              // already inside: no chime for that one
+    say((sel > cur ? "Climbing" : "Descending") + " to " + fmt(sel) + " ft…");
+    animateTo(sel, 700, function () {
+      var d = Math.abs(sel - cur);
+      if (!first && d <= MARGIN) { first = true; flash(); play("chime"); say("Chime: " + MARGIN + " ft to go."); }
+      if (!second && d <= CLOSE) { second = true; play("chime"); say("Second chime: " + CLOSE + " ft to go."); }
+    }, reach);
   }
 
   function drift() {
-    driftBtn.hidden = true;
-    flyBtn.disabled = true;
-    var target = sel + 300 <= MAX ? sel + 300 : sel - 300;
-    var warned = false;
-    setCallout("Distracted, drifting off altitude…");
-    animateTo(target, 160, function () {
-      if (!warned && Math.abs(cur - sel) > DEVIATION) {
-        warned = true;
-        light(true, true);
-        chime(); say("Check altitude");
-        setCallout("<q>Check altitude.</q> You've drifted more than " + DEVIATION + " feet " + (cur > sel ? "high" : "low") + ".");
+    driftBtn.hidden = true; flyBtn.hidden = false; flyBtn.disabled = true; flyBtn.textContent = "Back to altitude";
+    var high = sel < 600 || sel % 200 === 0, target = sel + (high ? 260 : -260);
+    say("You're looking at a chart, and the altitude slips…");
+    animateTo(target, 90, function () {
+      if (!off && Math.abs(cur - sel) >= DEVIATION) {
+        off = true;
+        play("warning", "Altitude! Altitude! " + (high ? "Descend!" : "Climb!"));
+        say("Warning tones, then <q>Altitude! Altitude! " + (high ? "Descend!" : "Climb!") + "</q>");
       }
-    }, function () {
-      flyBtn.disabled = false;
-      flyBtn.textContent = "Return to altitude";
+    }, function () { flyBtn.disabled = false; });
+  }
+
+  // back from a drift: the amber stays until 50 ft inside the margin
+  function back() {
+    driftBtn.hidden = true; flyBtn.disabled = true;
+    animateTo(sel, 160, function () { if (Math.abs(cur - sel) <= DEVIATION - 50) off = false; }, function () {
+      flyBtn.textContent = "Fly to altitude"; flyBtn.disabled = false; flyBtn.hidden = true; driftBtn.hidden = false;
+      say("Back on altitude."); render();
     });
   }
 
-  demo.querySelectorAll(".knob").forEach(function (b) {
+  demo.querySelectorAll(".key[data-step]").forEach(function (b) {
     b.addEventListener("click", function () {
+      var was = sel, moving = !!raf;
       sel = Math.max(MIN, Math.min(MAX, sel + Number(b.dataset.step)));
+      if (sel === was) return;
+      reached = false; off = false; box.classList.remove("flash");
+      flyBtn.textContent = "Fly to altitude"; flyBtn.hidden = false; flyBtn.disabled = false; driftBtn.hidden = true;
       render();
-      if (raf) { fly(); return; }  // new clearance mid-climb: retarget
-      {
-        light(false);
-        driftBtn.hidden = true;
-        flyBtn.textContent = "Fly to altitude";
-        setCallout("Selected " + fmt(sel) + " feet. Press Fly to altitude.");
-      }
+      if (moving) { fly(); return; }                             // a new clearance on the way
+      say("Selected " + fmt(sel) + " ft. Now fly to it.");
     });
   });
-  flyBtn.addEventListener("click", function () { flyBtn.textContent = "Fly to altitude"; fly(); });
+  flyBtn.addEventListener("click", function () { if (reached) back(); else fly(); });
   driftBtn.addEventListener("click", drift);
+  window.addEventListener("resize", drawTape);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawTape);
   render();
 })();
 

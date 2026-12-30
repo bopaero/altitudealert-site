@@ -135,10 +135,19 @@ def main():
 
 
 def build_guide(layout):
-    """guide/guide.html -> /guide/ (site design) + /guide/app.html (verbatim, for the app)."""
+    """guide4/ -> /guide/, and guide/guide.html -> /guide/v3/ (site design) + /guide/app.html (verbatim, for 3.4.x)."""
     src = (ROOT / "guide/guide.html").read_text()
     dest = OUT / "guide"
-    dest.mkdir(parents=True, exist_ok=True)
+    # Version 4: its own pages and design, copied by scripts/copy-guide-4.sh. The only change: the title links to the site.
+    shutil.copytree(ROOT / "guide4", dest)
+    for page in dest.glob("*.html"):
+        text = page.read_text(encoding="utf8")
+        old, end = '<div class="brand">', "User Guide</span></div>"
+        if text.count(old) != 1 or text.count(end) != 1:
+            sys.exit(f"build failed: guide4/{page.name} lost its title")
+        text = text.replace(old, '<a class="brand" href="/" style="color:inherit;text-decoration:none">').replace(end, "User Guide</span></a>")
+        text = text.replace("</head>", '<link rel="icon" href="/assets/img/favicon-192.png" sizes="192x192">\n</head>', 1)
+        page.write_text(rebase(text), encoding="utf8")
     (dest / "app.html").write_text(src)  # byte-for-byte: the app saves and shows this file
     m = re.search(r'<div class="wrap">(.*)</div>\s*</body>', src, re.S)
     if not m:
@@ -147,14 +156,14 @@ def build_guide(layout):
     ver = re.search(r'<div class="ver">([^<]*)</div>', inner)
     inner = re.sub(r'<header class="app">.*?</header>', "", inner, count=1, flags=re.S)
     head = (
-        '<section class="page-head"><div class="wrap"><h1>User guide</h1>'
+        '<section class="page-head"><div class="wrap"><h1>Version 3 user guide</h1>'
         f'<p class="page-lede">{ver.group(1).replace("User Guide &middot; ", "") if ver else ""} '
-        'for iPhone and iPad.</p></div></section>'
+        'for iPhone and iPad. Using version 4? <a href="/guide/" style="color:inherit">Read its guide</a>.</p></div></section>'
     )
     page = layout.replace("{{content}}", head + '<article class="wrap guide">' + inner + "</article>")
-    page = page.replace("{{pageTitle}}", "User guide")
-    page = page.replace("{{pageDescription}}", "The complete AltitudeAlert user guide: setup, SELECTOR, VNAV, ALT HOLD, minimums, GAGL, settings and troubleshooting.")
-    page = page.replace("{{canonical}}", data["siteUrl"] + "/guide/")
+    page = page.replace("{{pageTitle}}", "Version 3 user guide")
+    page = page.replace("{{pageDescription}}", "The AltitudeAlert 3.4 user guide: setup, SELECTOR, VNAV, ALT HOLD, minimums, GAGL, settings and troubleshooting.")
+    page = page.replace("{{canonical}}", data["siteUrl"] + "/guide/v3/")
     page = page.replace("{{robots}}", '<meta name="robots" content="noindex">' if data["preview"] else "")
     page = page.replace("{{bodyClass}}", "guide-page")
     for k in ("nav_home", "nav_support", "nav_about", "nav_contact"):
@@ -162,8 +171,9 @@ def build_guide(layout):
     page = page.replace("{{nav_guide}}", ' aria-current="page"')
     # Fill layout placeholders only: split so guide text is never treated as a template.
     before, after = page.split(inner, 1)
-    (dest / "index.html").write_text(rebase(fill(before) + inner + fill(after)))
-    print("built /guide/ and /guide/app.html")
+    (dest / "v3").mkdir()
+    (dest / "v3/index.html").write_text(rebase(fill(before) + inner + fill(after)))
+    print("built /guide/, /guide/v3/ and /guide/app.html")
 
 
 if __name__ == "__main__":

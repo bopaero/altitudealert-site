@@ -5,11 +5,11 @@
   "siteUrl": "https://www.altitudealertapp.com",
   "customDomain": "www.altitudealertapp.com",
 
-  "currentVersion": "3.4.1",
-  "currentVersionDate": "August 24, 2026",
-  "minimumOS": "17",
-  "clearedToUpdate": "iOS / iPadOS 26",
-  "clearedNote": "Please hold off on iOS / iPadOS 27 until the next AltitudeAlert update is released.",
+  "currentVersion": "4.0",
+  "currentVersionDate": "[release date]",
+  "minimumOS": "27",
+  "clearedToUpdate": "iOS / iPadOS 27",
+  "clearedNote": "AltitudeAlert 4 needs iOS or iPadOS 27. Update your device first, then AltitudeAlert.",
 
   "appStoreUrl": "https://apps.apple.com/us/app/altitudealert/id1458647184",
   "trialDays": "30",
@@ -23,9 +23,9 @@
   "ipadV2GuidePdf": "/assets/guides/Altitude-Alert-User-Guide-for-iPad-2.2.5.pdf",
 
   "videos": [
-    { "id": "TfCd-GUbWH0", "title": "AltitudeAlert overview", "text": "A quick look at AltitudeAlert running alongside an EFB in Split View.", "page": "home" },
+    { "id": "TfCd-GUbWH0", "title": "AltitudeAlert overview", "text": "A quick look at version 3 running alongside an EFB in Split View.", "page": "support" },
     { "id": "1AKjdmzm7Gg", "title": "VNAV in a simple example", "text": "What VNAV can do and how to set it up for a descent.", "page": "support" },
-    { "id": "5gdfticoqeA", "title": "A flight from I67 to Midway", "text": "Every alert in action on a real flight from Cincinnati West (I67) to Chicago Midway (KMDW). Filmed on iPad V2; the alerts are the same in the current version.", "page": "support" },
+    { "id": "5gdfticoqeA", "title": "A flight from I67 to Midway", "text": "Every alert in action on a real flight from Cincinnati West (I67) to Chicago Midway (KMDW). Filmed on iPad V2. Some alerts sound different in version 4.", "page": "support" },
     { "id": "TVxb3oV4r48", "title": "Running beside your EFB", "text": "Set up Slide Over so AltitudeAlert keeps working while your EFB app is in front.", "page": "support" },
     { "id": "ty3m3GsteHw", "title": "A quick trip and approach with DA/MDA", "text": "Set up a short trip and an instrument approach using minimums alerting.", "page": "support" }
   ]

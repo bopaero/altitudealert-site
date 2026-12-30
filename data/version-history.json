@@ -1,5 +1,29 @@
 [
  {
+  "name": "AltitudeAlert 4",
+  "note": "",
+  "releases": [
+   {
+    "version": "4.0",
+    "notes": [
+     "A completely new app, designed around one thing: your selected altitude is always the largest number on the screen.",
+     "Apple Watch: your altitude on your wrist, and a tap for every alert that matters.",
+     "Flight plans: build one, save it, or bring it in from your EFB. VNAV plans every descent on it.",
+     "Deviation alerts now have their own warning tones, say “Altitude! Altitude!” and tell you which way to go.",
+     "New layouts for every iPhone and iPad, including each way to fold iPhone Duo.",
+     "BASIC mode holds the altitude you are at with one tap. It replaces ALT HOLD.",
+     "On the ground, the app finds the local altimeter setting for you.",
+     "Day, soft day and night displays.",
+     "My alert: one extra altitude of your own.",
+     "Practice at home with X-Plane 12.",
+     "A complete, searchable user guide inside the app. It works offline.",
+     "No longer included: the landing gear reminder, the 1,000 ft landing callout and VNAV for climbs.",
+     "Needs iOS 27 or iPadOS 27. Your subscription, settings and waypoints come with you."
+    ]
+   }
+  ]
+ },
+ {
   "name": "AltitudeAlert V3",
   "note": "",
   "releases": [
