@@ -1,7 +1,8 @@
 /* AltitudeAlert: daylight cockpit panel.
    One bold element (the hero selector); everything else quiet. */
-/* Barlow's prime (′ ″) carries a wide right sidebearing; borrow just those glyphs. */
-@font-face { font-family: "Primes"; src: local("Helvetica Neue"), local("HelveticaNeue"), local("Arial"); unicode-range: U+2032-2033; }
+/* B612, the same font as the app. It has two weights: 400 and 700. A weight of 600 is drawn with the bold one, 500 with the regular one. */
+@font-face { font-family: "B612"; src: url(/assets/fonts/B612-Regular.ttf); font-weight: 400; font-display: swap; }
+@font-face { font-family: "B612"; src: url(/assets/fonts/B612-Bold.ttf); font-weight: 700; font-display: swap; }
 
 :root {
   --panel: #4E5B61;      /* 737 panel grey-blue */
@@ -18,15 +19,16 @@
   --app-green: #2BD94A;
   --app-magenta: #C2188F;
 
-  --display-font: "Primes", "Barlow Condensed", "Arial Narrow", sans-serif;
-  --body-font: "Primes", "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --display-font: "B612", Verdana, sans-serif;
+  --body-font: "B612", Verdana, sans-serif;
 
   --step--1: 0.875rem;
-  --step-0: 1.0625rem;
-  --step-1: 1.3125rem;
-  --step-2: 1.75rem;
-  --step-3: 2.375rem;
-  --step-4: clamp(2.75rem, 6vw, 4.5rem);
+  /* B612 is a wide font, so the sizes are smaller than you might expect. */
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: 1.875rem;
+  --step-4: clamp(2rem, 4.2vw, 3.1rem);
 
   --wrap: 72rem;
   --narrow: 42rem;
@@ -46,7 +48,7 @@ a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 0.
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 2px; }
 
-h1, h2, h3, h4 { font-family: var(--display-font); font-weight: 600; line-height: 1.1; margin: 0 0 0.5em; letter-spacing: 0.005em; }
+h1, h2, h3, h4 { font-family: var(--display-font); font-weight: 700; line-height: 1.2; margin: 0 0 0.5em; }
 h1 { font-size: var(--step-4); font-weight: 700; }
 h2 { font-size: var(--step-3); }
 h3 { font-size: var(--step-2); }
@@ -68,6 +70,12 @@ p, ul, ol, dl, blockquote, figure { margin: 0 0 1em; }
 .masthead nav a { color: var(--display); text-decoration: none; font-weight: 500; padding: 0.4rem 0; border-bottom: 2px solid transparent; }
 .masthead nav a:hover { border-bottom-color: rgba(233, 242, 238, 0.5); }
 .masthead nav a[aria-current="page"] { border-bottom-color: var(--amber); }
+/* On a phone the menu is a little smaller, so that all five words fit on one line. */
+@media (max-width: 480px) {
+  .masthead-inner { padding-top: 0.6rem; gap: 0.25rem; }
+  .masthead nav { gap: 0.25rem 0.8rem; }
+  .masthead nav a { font-size: 0.8125rem; }
+}
 
 /* Buttons */
 .btn { display: inline-block; font: 600 var(--step-0)/1 var(--body-font); padding: 0.85rem 1.3rem; border-radius: 6px; text-decoration: none; border: 2px solid transparent; cursor: pointer; }
@@ -285,8 +293,6 @@ fieldset > .hint { margin: -0.4rem 0 0.9rem; }
 /* ---- Version 4 ----
    The demo in the hero is a small copy of the app's flight screen. Its colors are the app's own and mean the same:
    magenta = the altitude you are flying to, green = on altitude, amber = you drifted. Never use them for decoration. */
-@font-face { font-family: "B612"; src: url(/assets/fonts/B612-Regular.ttf); font-display: swap; }
-@font-face { font-family: "B612"; src: url(/assets/fonts/B612-Bold.ttf); font-weight: 700; font-display: swap; }
 .app-face { --mag: #ff8cff; --ok: #37e05c; --amb: #ffc400; background: #07090b; border-radius: 26px; padding: 1rem; font-family: "B612", var(--body-font); color: #fff; box-shadow: 0 0 0 5px #2A3235, 0 18px 40px rgba(20, 28, 31, 0.45); }
 .sel { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; border: 2px solid var(--mag); border-radius: 8px; background: #2a0a2a; color: var(--mag); padding: 0.35rem 0.9rem; font-weight: 700; }
 .sel span { font-size: 0.8rem; }

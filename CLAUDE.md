@@ -21,4 +21,4 @@ Rules:
 - altitudealertguide.bopaero.com must ALWAYS serve the full guide, never a redirect: AltitudeAlert 3.4.x downloads and caches whatever it serves for offline use.
 - Contact form → Worker `altitudealert-support` (see `worker/README.md`). Worker code changes are deployed through the Cloudflare API, not by pushing.
 - App repos (local only): version 4 `~/AltitudeAlert4`, version 3 `~/Library/Mobile Documents/com~apple~CloudDocs/AltitudeAlert for_v3`.
-- Design: daylight cockpit panel (panel grey #4E5B61, amber #F2A51A for alerts and main actions only, Barlow / Barlow Condensed). The hero selector demo (`assets/site.js`) is the one bold element; keep everything else quiet.
+- Design: daylight cockpit panel (panel grey #4E5B61, amber #F2A51A for alerts and main actions only, B612 everywhere, the font of the app, served from assets/fonts). The hero selector demo (`assets/site.js`) is the one bold element; keep everything else quiet.
