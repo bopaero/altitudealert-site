@@ -143,6 +143,7 @@ GUIDE_MENU_CSS = """<style>
 .site-menu img{width:36px;height:36px;border-radius:8px}.site-links{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem}
 .site-links a{padding:.4rem 0;border-bottom:2px solid transparent}.site-links a:hover{border-bottom-color:rgba(233,242,238,.5)}.site-links a[aria-current]{border-bottom-color:#F2A51A}
 @media(max-width:480px){.site-menu>div{padding-top:.6rem}.site-links{gap:.25rem .8rem}.site-links a{font-size:.8125rem}}
+@media(max-width:350px){.site-menu>div{padding:.6rem 1rem 0}.site-links{gap:.25rem .6rem}.site-links a{font-size:.75rem}}
 </style>
 """
 
