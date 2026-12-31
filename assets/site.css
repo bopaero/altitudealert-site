@@ -1,6 +1,6 @@
 /* AltitudeAlert: a dark cockpit, like the app at night. The sections take turns between two darks, --page and --paper,
    and the top of each page is a panel grey. There is no light version: every page is dark on every device.
-   One bold element (the hero selector); everything else quiet. */
+   One bold element (the flight simulator on the home page); everything else quiet. */
 /* B612, the same font as the app. It has two weights: 400 and 700. A weight of 600 is drawn with the bold one, 500 with the regular one. */
 @font-face { font-family: "B612"; src: url(/assets/fonts/B612-Regular.ttf); font-weight: 400; font-display: swap; }
 @font-face { font-family: "B612"; src: url(/assets/fonts/B612-Bold.ttf); font-weight: 700; font-display: swap; }
@@ -93,19 +93,13 @@ p, ul, ol, dl, blockquote, figure { margin: 0 0 1em; }
 .btn-quiet { color: inherit; border-color: currentColor; }
 
 /* Hero */
-.hero { background: var(--panel); color: var(--display); padding: clamp(3rem, 7vw, 6rem) 0; }
-.hero-inner { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2rem, 5vw, 5rem); align-items: center; }
-.hero h1 { max-width: 11ch; }
-.lede { font-size: var(--step-1); line-height: 1.45; max-width: 34ch; color: #D6E0DC; }
+.hero { background: var(--panel); color: var(--display); padding: clamp(2.25rem, 5vw, 3.5rem) 0; }
+.hero-inner { display: flex; justify-content: space-between; gap: 1.5rem 4rem; align-items: center; flex-wrap: wrap; }
+.hero-copy { flex: 1 1 24rem; }
+.lede { font-size: var(--step-1); line-height: 1.45; max-width: 52ch; color: #D6E0DC; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1.75rem 0 1rem; }
 .hero .btn-quiet { color: var(--display); }
 .hero-meta { font-size: var(--step--1); color: #B8C4C0; max-width: 40ch; }
-
-.callout { min-height: 3em; margin: 0.25rem 0 0.9rem; color: #F4F7F6; font-size: var(--step-0); }
-.callout q { font-style: italic; }
-.mcp-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
-.sound { margin-left: auto; font-size: var(--step--1); color: #DCE4E1; display: flex; gap: 0.4rem; align-items: center; }
-.mcp-caption { font-size: var(--step--1); color: #B8C4C0; margin: 0.75rem 0 0; }
 
 /* Why */
 .why { padding: clamp(3rem, 7vw, 5.5rem) 0; background: var(--paper); border-bottom: 1px solid var(--rule); }
@@ -213,7 +207,7 @@ details > :not(summary) { margin-left: 0; }
 .footer .fineprint { color: #9DAAA6; margin-top: 1.5rem; }
 
 @media (max-width: 52rem) {
-  .hero-inner, .pireps-inner { grid-template-columns: 1fr; }
+  .pireps-inner { grid-template-columns: 1fr; }
   .feature { grid-template-columns: 1fr; }
   .feature-shot { max-width: 16rem; }
   .feature-wide .feature-shot { max-width: none; }
@@ -299,31 +293,7 @@ fieldset > .hint { margin: -0.4rem 0 0.9rem; }
 .guide hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
 @media (max-width: 52rem) { .guide { margin-left: 0; padding-left: 1.5rem; } .guide table { display: block; overflow-x: auto; } }
 
-/* ---- Version 4 ----
-   The demo in the hero is a small copy of the app's flight screen. Its colors are the app's own and mean the same:
-   magenta = the altitude you are flying to, green = on altitude, amber = you drifted. Never use them for decoration. */
-.app-face { --mag: #ff8cff; --ok: #37e05c; --amb: #ffc400; background: #07090b; border-radius: 26px; padding: 1rem; font-family: "B612", var(--body-font); color: #fff; box-shadow: 0 0 0 5px #151B1E, 0 18px 40px rgba(0, 0, 0, 0.5); }
-.sel { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; border: 2px solid var(--mag); border-radius: 8px; background: #2a0a2a; color: var(--mag); padding: 0.35rem 0.9rem; font-weight: 700; }
-.sel span { font-size: 0.8rem; }
-.sel output { font-size: clamp(2.6rem, 6vw, 3.6rem); line-height: 1.15; font-variant-numeric: tabular-nums; }
-.sel.there { border-color: #fff; background: #07090b; color: #fff; }        /* reached: no longer something to fly to */
-.sel.flash { animation: sel-flash 0.7s steps(1) 4; }
-@keyframes sel-flash { 50% { background: var(--mag); color: #000; } }
-.deck { display: grid; grid-template-columns: 4.6rem 1fr 4.6rem; gap: 0.5rem; margin: 0.6rem 0; }
-.keys { display: grid; gap: 0.5rem; }
-.key { font: 700 0.95rem/1.2 "B612", var(--body-font); color: #fff; background: #22292e; border: 1.5px solid #4c575f; border-radius: 8px; padding: 0.6rem 0.4rem; min-height: 2.75rem; cursor: pointer; }
-.key:active { background: #39434a; }
-.key:disabled { opacity: 0.5; cursor: default; }
-.key-go { background: #0c4a1e; border-color: var(--ok); }
-.tape { position: relative; height: 15rem; border-radius: 6px; overflow: hidden; background: linear-gradient(#0a1c46, #1f5a8c); }
-.tape canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.now { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); background: #07090b; border: 2px solid #fff; text-align: center; font-weight: 700; font-size: clamp(1.6rem, 4vw, 2.1rem); line-height: 1.5; font-variant-numeric: tabular-nums; }
-.now.near { border-color: var(--mag); }
-.now.on { background: var(--ok); border-color: var(--ok); color: #000; }
-.now.off { background: var(--amb); border-color: var(--amb); color: #000; animation: now-flash 0.8s steps(1) infinite; }
-@keyframes now-flash { 50% { background: #07090b; color: var(--amb); } }
-.app-face .callout { font-size: 0.95rem; line-height: 1.45; margin: 0.25rem 0 0.7rem; min-height: 2.9em; }
-.app-face .mcp-controls .key { padding: 0.6rem 1rem; }
+/* ---- Version 4 ---- */
 .features-lede { font-size: var(--step-1); max-width: 40ch; margin: -1rem 0 2rem; }
 .shot-two, .shot-watches { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .shot-watches img { border-radius: 24%/20%; }
@@ -348,5 +318,140 @@ fieldset > .hint { margin: -0.4rem 0 0.9rem; }
   .feature-shot.shot-two, .feature-shot.shot-watches { max-width: 24rem; }
   .feature:has(.shot-two), .feature:has(.shot-watches) { grid-template-columns: 1fr; }
 }
-@media (max-width: 26rem) { .deck { grid-template-columns: 3.9rem 1fr 3.9rem; } .key { font-size: 0.85rem; } }
-@media (prefers-reduced-motion: reduce) { .sel.flash, .now.off { animation: none; } }
+
+/* ---- bop Aero ----
+   "brought to you by" and the logo, as on the launch screen of the app: on the home page, and at the foot of every page. */
+.by { display: grid; justify-items: center; gap: 0.6rem; text-decoration: none; color: #DBE6F2; font-size: var(--step--1); padding: 0.5rem; }
+.by img { width: 11rem; }
+.by:hover span { text-decoration: underline; }
+.footer-by { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); display: flex; justify-content: center; max-width: none; }
+.footer-by .by { color: #DBE6F2; }
+.footer-by img { width: 7.5rem; }
+.bop { display: flex; gap: 1.5rem 2rem; align-items: center; margin-top: 2rem; padding: 1.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; }
+.bop > a { flex: none; }
+.bop img { width: 10rem; }
+.prose .bop h2 { font-size: var(--step-1); margin-top: 0; }
+.bop p { margin: 0; }
+@media (max-width: 36rem) { .bop { flex-direction: column; align-items: flex-start; } .hero .by { justify-items: start; padding-left: 0; } .hero .by img { width: 8.5rem; } }
+
+/* ---- The flight simulator (assets/sim.js) ----
+   Its colors are the app's own and mean the same: magenta = what you are flying to, green = on it, amber = act. Never use them for
+   decoration. The selected altitude is always the largest number, as in the app. */
+.sim { --mag: #ff8cff; --ok: #37e05c; --amb: #ffc400; --night: #07090b; background: var(--page); padding: clamp(2rem, 5vw, 3.5rem) 0; }
+.sim h2 { margin-bottom: 0.2em; }
+.sim-lede { color: var(--ink-soft); }
+.key { font: 700 0.875rem/1.25 var(--body-font); color: #fff; background: #22292e; border: 1.5px solid #4c575f; border-radius: 8px; padding: 0.5rem 0.75rem; min-height: 2.75rem; cursor: pointer; touch-action: manipulation; display: grid; place-items: center; text-align: center; text-decoration: none; }
+button.key:hover, a.key:hover { border-color: #8b979f; }
+.key:active { background: #39434a; }
+.key[aria-pressed="true"] { background: #0a2a36; border-color: #5fd3f3; color: #8fe3fb; }  /* cyan: what is chosen, as in the app's settings */
+.key-go { background: #0c4a1e; border-color: var(--ok); }
+.sim-scenes { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+
+/* Side by side: the flight on the left, the app on the right */
+.sim-stage { display: grid; grid-template: "side side phone" auto "say say phone" auto "keys wrist phone" 1fr / 1fr auto 18.5rem; gap: 0.9rem 1.1rem; }
+.sim-side { grid-area: side; width: 100%; height: clamp(15rem, 34vw, 25.5rem); border-radius: 12px; display: block; background: #0a1c46; }
+.sim-say { grid-area: say; margin: 0; padding: 0.75rem 1rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; min-height: 4.9rem; color: var(--ink-soft); }
+.sim-say b { color: var(--ink); }
+.sim-controls { grid-area: keys; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; align-content: start; }
+.sim-controls .c-half { grid-column: span 2; }
+.sim-vs { display: grid; place-items: center; border: 1.5px solid #fff; border-radius: 8px; font: 700 0.95rem/1.2 var(--body-font); white-space: nowrap; }
+.sim-note { font-size: var(--step--1); color: var(--ink-soft); margin: 1rem 0 0; max-width: 62rem; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The phone. The tape takes what height is left */
+.phone { grid-area: phone; align-self: start; background: var(--night); border: 4px solid #59656c; border-radius: 34px; padding: 1.1rem 0.75rem; height: 40rem; }
+.face { height: 100%; display: flex; flex-direction: column; gap: 0.4rem; color: #fff; }
+.face .key { font-size: 0.6875rem; padding: 0.3rem 0.25rem; min-height: 2.6rem; min-width: 0; }
+.f-top { display: grid; grid-template-columns: 1fr 4rem 4.4rem; gap: 0.4rem; align-items: start; }
+.f-top p { margin: 0; font-size: 0.6875rem; line-height: 1.4; color: #c3ccd3; min-height: 3.9em; }
+.f-top .ok { color: var(--ok); }
+.f-top .mine { background: var(--amb); color: #000; padding: 0 0.3em; border-radius: 3px; }
+.f-sel { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; border: 2px solid; border-radius: 8px; padding: 0.1rem 0.6rem; font-weight: 700; }
+.f-sel span { font-size: 0.6875rem; line-height: 1.35; }
+.f-sel output { font-size: 3.1rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.f-sel.magenta { color: var(--mag); background: #2a0a2a; }
+.f-sel.white { color: #fff; }
+.f-sel.amber { color: var(--amb); background: #2b2200; }
+.f-sel .way { font-size: 0.9rem; }
+.f-sel.lit { color: #000; background: var(--mag); border-color: var(--mag); }
+.f-deck { flex: 1; min-height: 0; display: grid; grid-template-columns: 3.3rem 1fr 3.3rem; gap: 0.35rem; }
+.f-steps { display: grid; gap: 0.35rem; }
+.f-steps .key { font-size: 0.75rem; }
+.f-tape { position: relative; min-width: 0; min-height: 0; border-radius: 4px; overflow: hidden; }
+.f-tape canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.f-vnav { font: 400 0.6875rem/1.35 var(--body-font); color: #c3ccd3; background: var(--night); border: 1.5px solid #4c575f; border-radius: 8px; padding: 0.35rem 0.5rem; min-height: 5.6rem; text-align: left; cursor: pointer; width: 100%; }
+.f-vnav:not(.on) { text-align: center; font-size: 0.875rem; }
+.f-vnav.on { display: grid; grid-template-columns: 1.15fr 1fr; gap: 0.5rem; align-items: center; }
+.f-vnav.magenta { border-color: var(--mag); }
+.f-vnav.amber { border-color: var(--amb); }
+.f-vnav p { margin: 0; display: flex; justify-content: space-between; gap: 0.3rem; white-space: nowrap; }
+.f-vnav p b { color: #fff; }
+.f-vnav .v-fix p:first-child { font-size: 0.75rem; margin-bottom: 0.15rem; }
+.v-now span, .v-now b, .v-now small { display: block; }
+.v-now b { font-size: 1.05rem; line-height: 1.3; width: fit-content; white-space: nowrap; }
+.v-now small { font-size: 0.625rem; }
+.sim .white { color: #fff; } .sim .magenta { color: var(--mag); } .sim .green { color: var(--ok); } .sim .amber { color: var(--amb); }
+.v-now .solid { color: #000; padding: 0 0.3em; border-radius: 3px; }
+.v-now .solid.green { background: var(--ok); } .v-now .solid.amber { background: var(--amb); } .v-now .solid.magenta { background: var(--mag); }
+/* The bars of a crossing altitude: over it for "or below", under it for "or above", both for exactly */
+.sim .bars { color: var(--mag); border: 0 solid var(--mag); }
+.bars.over { border-top-width: 1.5px !important; } .bars.under { border-bottom-width: 1.5px !important; }
+.f-keys { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+.f-keys span.key { cursor: default; }
+.f-keys .asked, .f-keys .resume, .f-keys.ask .usual, .f-keys.off .usual { display: none; }
+.f-keys.ask .asked, .f-keys.off .resume { display: grid; }
+.f-keys.ask { grid-template-columns: 1fr 1fr; } .f-keys.off { grid-template-columns: 1fr; }
+.f-red { background: #7d1414; border-color: #e05c5c; }
+.face .armed { border-color: var(--mag); color: var(--mag); }
+/* BASIC mode: only the hold, and your altitude, large */
+.f-state, .f-hold, .face.basic .f-sel, .face.basic .f-steps, .face.basic .f-vnav, .face.basic .f-keys { display: none; }
+.face.basic .f-state { display: grid; justify-items: center; border: 2px solid #4c575f; border-radius: 8px; padding: 0.5rem; font-size: 0.8rem; min-height: 4.4rem; align-content: center; text-align: center; }
+.f-state b { font-size: 1.35rem; line-height: 1.25; }
+.face.basic .f-state.green { background: var(--ok); border-color: var(--ok); color: #000; }
+.face.basic .f-state.amber { background: var(--amb); border-color: var(--amb); color: #000; }
+.face.basic .f-state.amber-out { border-color: var(--amb); color: var(--amb); }
+.face.basic .f-hold { display: grid; min-height: 5rem; font-weight: 400; align-content: center; }
+.f-hold b { font-size: 1.15rem; }
+.f-hold.on { border-color: var(--mag); color: var(--mag); }
+.face.basic .f-deck { grid-template-columns: 1fr; }
+.face.basic .f-tape { cursor: pointer; }
+
+/* The watch */
+.sim-wrist { grid-area: wrist; width: 8.6rem; position: relative; }
+.watch { background: var(--night); border: 3px solid #59656c; border-radius: 26px; padding: 0.6rem 0; text-align: center; font-size: 0.75rem; line-height: 1.35; color: #fff; }
+.watch p { margin: 0; min-height: 2.7em; }
+.watch p:first-child { min-height: 0; margin-bottom: 0.25rem; color: #c3ccd3; } .watch p:first-child b { color: #fff; }
+#sim-w-main { background: #123a63; padding: 0.3rem 0; font-weight: 700; }
+#sim-w-main > span, #sim-w-main > b { display: block; }
+#sim-w-main > b { font-size: 2rem; line-height: 1.15; }
+#sim-w-next { margin-top: 0.3rem; } #sim-w-next .bars { display: inline-block; }
+.sim-taps { text-align: center; font-size: var(--step--1); color: var(--ink-soft); margin: 0.35rem 0 0; min-height: 1.5em; }
+.watch.tapped { animation: tap 0.22s ease-in-out; animation-iteration-count: var(--taps, 1); }
+@keyframes tap { 25% { transform: translateX(-4px) rotate(-1.5deg); } 75% { transform: translateX(4px) rotate(1.5deg); } }
+
+/* A tablet, or a phone held sideways: still side by side, with the watch under the app's own column gone smaller */
+@media (max-width: 62rem) {
+  .sim-stage { grid-template: "side phone" auto "say phone" auto "keys phone" auto "wrist phone" 1fr / 1fr 17rem; gap: 0.75rem; }
+  .sim-side { height: clamp(13rem, 34vw, 20rem); }
+  .sim-controls { grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr)); }
+  .sim-controls .c-half { grid-column: auto; }
+  .sim-controls .key { padding: 0.5rem 0.3rem; font-size: 0.8125rem; }
+}
+/* An upright phone: the flight above the app */
+@media (max-width: 39.99rem) {
+  .sim-scenes { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1.5rem 0.75rem; padding: 0.25rem 1.5rem; scrollbar-width: none; }
+  .sim-scenes .key { flex: none; }
+  .sim-stage { grid-template: "side" auto "say" auto "phone" auto "keys" auto "wrist" auto / minmax(0, 1fr); gap: 0.6rem; }
+  /* The side view stays at the top of the screen while you use the app and the controls under it */
+  .sim-side { height: 13.5rem; position: sticky; top: 0.4rem; z-index: 2; box-shadow: 0 0 0 0.4rem var(--page); }
+  .sim-say { min-height: 6.4rem; padding: 0.6rem 0.8rem; font-size: 0.9375rem; }
+  .phone { justify-self: center; width: 100%; max-width: 21rem; height: 34rem; border-width: 3px; border-radius: 28px; padding: 0.8rem 0.6rem; }
+  .sim-controls { grid-template-columns: repeat(6, 1fr); }
+  .sim-controls .key, .sim-vs { grid-column: span 2; font-size: 0.75rem; }
+  .sim-controls .c-half { grid-column: span 3; }
+  .sim-controls #sim-fast, .sim-controls #sim-sound { grid-column: span 3; }
+  .sim-vs { font-size: 0.8125rem; }
+  .sim-wrist { justify-self: center; }
+}
+@media (prefers-reduced-motion: reduce) { .watch.tapped { animation: none; } }
+@media (max-width: 350px) { .sim-scenes { margin: 0 -1rem 0.75rem; padding: 0.25rem 1rem; } }

@@ -1,42 +1,95 @@
 <!-- title: Your altitude reminder in the cockpit | description: AltitudeAlert reminds you of your altitude on iPhone, iPad and Apple Watch: altitude alerts, VNAV, minimums, height above the ground and VFR altitude hold. The first month is free. | path: / | class: home -->
 <section class="hero">
-  <div class="wrap hero-inner">
-    <div class="hero-copy">
-      <h1>Never miss an altitude again.</h1>
-      <p class="lede">Set the altitude you're cleared to. AltitudeAlert tells you when you're close, when you're there, and when you drift away. On your iPhone, iPad and Apple Watch.</p>
-      <p class="hero-actions">
-        <a class="btn btn-primary" href="{{appStoreUrl}}">Try it free for a month</a>
-        <a class="btn btn-quiet" href="#new">See version 4</a>
-      </p>
-      <p class="hero-meta">Then {{priceMonthly}} a month or {{priceYearly}} a year. Needs iOS {{minimumOS}} or iPadOS {{minimumOS}}.</p>
+  <div class="wrap">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1>Never miss an altitude again.</h1>
+        <p class="lede">Set the altitude you're cleared to. AltitudeAlert tells you when you're close, when you're there, and when you drift away. On your iPhone, iPad and Apple Watch.</p>
+        <p class="hero-actions">
+          <a class="btn btn-primary" href="{{appStoreUrl}}">Try it free for a month</a>
+          <a class="btn btn-quiet" href="#new">See version 4</a>
+        </p>
+        <p class="hero-meta">Then {{priceMonthly}} a month or {{priceYearly}} a year. Needs iOS {{minimumOS}} or iPadOS {{minimumOS}}.</p>
+      </div>
+      <!-- The same words and logo as the launch screen of the app -->
+      <a class="by" href="https://www.bopaero.com/"><span>brought to you by</span><img src="/assets/img/bop-aero.svg" alt="bop Aero" width="1130" height="510"></a>
     </div>
+  </div>
+</section>
 
-    <div class="mcp" id="selector-demo" aria-label="Try the altitude alerts">
-      <div class="app-face">
-        <div class="sel" id="sel-box"><span>Selected altitude</span><output id="sel-readout" aria-live="off">6,000</output></div>
-        <div class="deck">
-          <div class="keys">
-            <button type="button" class="key" data-step="1000" aria-label="Up 1,000 feet">+1,000</button>
-            <button type="button" class="key" data-step="-1000" aria-label="Down 1,000 feet">−1,000</button>
+<!-- The flight simulator. assets/sim.js runs it. The words here are what it shows before it starts. -->
+<section class="sim" id="sim" aria-labelledby="sim-h">
+  <div class="wrap">
+    <h2 id="sim-h">Fly it</h2>
+    <p class="sim-lede">One short flight, every alert. Let it fly for you, or take the controls.</p>
+    <div class="sim-scenes" role="group" aria-label="Choose what to see">
+      <button type="button" class="key" data-scene="vnav">VNAV</button>
+      <button type="button" class="key" data-scene="whole">Whole flight</button>
+      <button type="button" class="key" data-scene="altitude">Altitude alerts</button>
+      <button type="button" class="key" data-scene="drift">Drift</button>
+      <button type="button" class="key" data-scene="minimums">Minimums</button>
+      <button type="button" class="key" data-scene="gagl">Height above ground</button>
+      <button type="button" class="key" data-scene="oxygen">Oxygen</button>
+      <button type="button" class="key" data-scene="mine">My alert</button>
+      <button type="button" class="key" data-scene="basic">BASIC</button>
+    </div>
+    <div class="sim-stage" id="sim-stage">
+      <canvas class="sim-side" id="sim-side" role="img" aria-label="The flight from the side: the airplane, its path, the selected altitude, the crossings at MILAN and MILES, and each alert on the way"></canvas>
+
+      <div class="phone" role="group" aria-label="The AltitudeAlert flight screen">
+        <div class="face" id="sim-face">
+          <div class="f-top">
+            <p id="sim-src">BARO altitude</p>
+            <button type="button" class="key" id="sim-mode">BASIC<br>MODE</button>
+            <a class="key" href="/guide/settings.html">SETTINGS</a>
           </div>
-          <div class="tape">
-            <canvas id="tape" aria-hidden="true"></canvas>
-            <div class="now" id="now"><span id="cur-alt">3,000</span></div>
+          <div class="f-sel magenta" id="sim-box"><span id="sim-sel-label">Selected<br>altitude</span><output id="sim-sel" aria-live="off">8,000</output></div>
+          <div class="f-state" id="sim-state"></div>
+          <div class="f-deck">
+            <div class="f-steps">
+              <button type="button" class="key" data-step="1000" aria-label="Up 1,000 feet">+1,000</button>
+              <button type="button" class="key" data-step="-1000" aria-label="Down 1,000 feet">&minus;1,000</button>
+            </div>
+            <div class="f-tape"><canvas id="sim-tape" aria-hidden="true"></canvas><span class="unseen" id="sim-alt"></span></div>
+            <div class="f-steps">
+              <button type="button" class="key" data-step="100" aria-label="Up 100 feet">+100</button>
+              <button type="button" class="key" data-step="-100" aria-label="Down 100 feet">&minus;100</button>
+            </div>
           </div>
-          <div class="keys">
-            <button type="button" class="key" data-step="100" aria-label="Up 100 feet">+100</button>
-            <button type="button" class="key" data-step="-100" aria-label="Down 100 feet">−100</button>
+          <button type="button" class="f-vnav" id="sim-vnav"><b>VNAV</b></button>
+          <div class="f-keys" id="sim-keys">
+            <span class="key usual">BARO<br>29.92</span>
+            <button type="button" class="key key-go usual" id="sim-alerts">ALERTS<br>ON</button>
+            <button type="button" class="key usual" id="sim-mins">MINS<br>SET</button>
+            <button type="button" class="key asked" id="sim-keep">KEEP<br>ALERTS ON</button>
+            <button type="button" class="key asked f-red" id="sim-cancel">TURN<br>ALERTS OFF</button>
+            <button type="button" class="key key-go resume" id="sim-resume">RESUME ALERTS</button>
           </div>
-        </div>
-        <p class="callout" id="callout" aria-live="polite">You're cleared to 6,000 ft. Set it, then fly.</p>
-        <div class="mcp-controls">
-          <button type="button" class="key key-go" id="fly">Fly to altitude</button>
-          <button type="button" class="key" id="drift" hidden>Drift off altitude</button>
-          <label class="sound"><input type="checkbox" id="sound"> Sound</label>
+          <button type="button" class="key f-hold" id="sim-hold">HOLD ALT</button>
         </div>
       </div>
-      <p class="mcp-caption">A simplified demo, with the alert margins the app starts with. In the app, you set your own.</p>
+
+      <p class="sim-say" id="sim-say">Press PLAY to start the flight.</p>
+
+      <div class="sim-controls" id="sim-controls" role="group" aria-label="Fly the airplane">
+        <button type="button" class="key c-half" id="sim-mine">TAKE CONTROL</button>
+        <button type="button" class="key c-half" id="sim-auto">FLYING ITSELF</button>
+        <button type="button" class="key" data-pull="1">&#9650; CLIMB</button>
+        <button type="button" class="key" data-pull="0">LEVEL</button>
+        <button type="button" class="key" data-pull="-1">&#9660; DESCEND</button>
+        <output class="sim-vs" id="sim-vs" aria-live="off">0 fpm</output>
+        <button type="button" class="key" id="sim-pause">PAUSE</button>
+        <button type="button" class="key" id="sim-again">START OVER</button>
+        <button type="button" class="key" id="sim-fast">FASTER</button>
+        <button type="button" class="key" id="sim-sound">TURN SOUND ON</button>
+      </div>
+
+      <div class="sim-wrist" role="group" aria-label="Apple Watch">
+        <div class="watch" id="sim-watch"><p id="sim-w-alt"></p><div id="sim-w-main"></div><p id="sim-w-next"></p></div>
+        <p class="sim-taps" id="sim-taps"></p>
+      </div>
     </div>
+    <p class="sim-note">Time is sped up. The alerts, the VNAV path and the sounds follow the app's own rules, with the settings it starts with, and My alert at 10,000 ft. The spoken words use your browser's voice. The route is for demonstration only, not for navigation.</p>
   </div>
 </section>
 
@@ -193,3 +246,6 @@
     <p>From the same developer: <a href="https://www.takeoffalertapp.com/">TakeoffAlert</a>, advanced takeoff monitoring.</p>
   </div>
 </section>
+<script src="/assets/sim-rules.js" defer></script>
+<script src="/assets/sim-flight.js" defer></script>
+<script src="/assets/sim.js" defer></script>
