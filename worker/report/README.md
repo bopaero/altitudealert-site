@@ -1,6 +1,7 @@
 # altitudealert-report Worker
 
-NOT deployed yet (2026-12-31). Separate from the contact form on purpose, so a fault here can't stop support messages.
+Counting is LIVE since 2026-12-31: https://altitudealert-report.compilotrc.workers.dev (deploy: `wrangler deploy` in this folder).
+The daily email is OFF until the Apple key is in (see `wrangler.toml`). Separate from the contact form on purpose, so a fault here can't stop support messages.
 
 1. **Counts clicks** on altitudealertapp.com (`POST /c`, sent by `assets/site.js`) and on the App Store link in Facebook
    posts (`GET /app`, which leads on to the App Store). Stores only a daily total per link and place. No address, no

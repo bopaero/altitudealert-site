@@ -1,4 +1,4 @@
-# NOT deployed yet (2026-12-31): waiting for Raymond's OK and the Apple key.
+# Deployed 2026-12-31 for counting clicks. The daily email is OFF until the Apple key is in (see [triggers]).
 name = "altitudealert-report"
 main = "report.js"
 compatibility_date = "2026-01-01"
@@ -7,12 +7,14 @@ preview_urls = false
 # Times are UTC. Apple's reports are usually ready by 8:00 AM Pacific = 11:00 AM Eastern (16:00 UTC in winter).
 # First try 11:30 AM Eastern in winter (12:30 PM in summer), then hourly until it is sent. 22:30 is the last try.
 [triggers]
-crons = ["30 16-21 * * *", "30 22 * * *"]
+# Switch the email on, once all the secrets below are in, by using this line instead and deploying again:
+# crons = ["30 16-21 * * *", "30 22 * * *"]
+crons = []
 
 [[d1_databases]]
 binding = "DB"
 database_name = "altitudealert-report"
-database_id = "TO BE FILLED IN WHEN THE DATABASE IS MADE"
+database_id = "a33aea09-f0aa-43b8-8cfe-370e4207d436"
 
 [[send_email]]
 name = "SEND"
