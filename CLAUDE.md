@@ -22,4 +22,4 @@ Rules:
 - Contact form → Worker `altitudealert-support` (see `worker/README.md`). Worker code changes are deployed through the Cloudflare API, not by pushing.
 - App repos (local only): version 4 `~/AltitudeAlert4`, version 3 `~/Library/Mobile Documents/com~apple~CloudDocs/AltitudeAlert for_v3`.
 - Design: daylight cockpit panel (panel grey #4E5B61, amber #F2A51A for alerts and main actions only, B612 everywhere, the font of the app, served from assets/fonts). The flight simulator on the home page is the one bold element; keep everything else quiet.
-- bop Aero: "brought to you by" and the logo (as on the app's launch screen) are on the home page and at the foot of every page, and About has a short description. The logo links to bopaero.com.
+- bop Aero: "brought to you by" and the logo (as on the app's launch screen) are on the home page and at the foot of every page except About, which has its own block with a short description. In that block the logo stands for the name: don't write "bop Aero" there. The logo links to bopaero.com.

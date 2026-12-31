@@ -325,14 +325,16 @@ fieldset > .hint { margin: -0.4rem 0 0.9rem; }
 .by img { width: 11rem; }
 .by:hover span { text-decoration: underline; }
 .footer-by { margin-bottom: 2rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--rule); display: flex; justify-content: center; max-width: none; }
+.no-foot-by .footer-by { display: none; }   /* About has its own bop Aero block just above */
 .footer-by .by { color: #DBE6F2; }
 .footer-by img { width: 7.5rem; }
-.bop { display: grid; grid-template-columns: auto 1fr; gap: 1rem 2rem; align-items: center; margin-top: 2rem; padding: 1.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; }
+.bop { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 2rem; align-items: center; margin-top: 2rem; padding: 1.5rem; background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; }
 .bop img { width: 10rem; }
-.prose .bop h2 { font-size: var(--step-1); margin: 0; grid-column: 1 / -1; }
+.prose .bop h2 { font-size: var(--step-1); margin: 0; grid-column: 2; align-self: end; }
+.bop > a { grid-column: 1; grid-row: 1 / 3; }   /* the logo is on the left, beside the heading and the text */
 .bop p { margin: 0; }
 .bop p + p { margin-top: 0.75em; }
-@media (max-width: 36rem) { .bop { grid-template-columns: 1fr; } .hero .by { justify-items: start; padding-left: 0; } .hero .by img { width: 8.5rem; } }
+@media (max-width: 36rem) { .bop { grid-template-columns: 1fr; gap: 1rem; } .prose .bop h2, .bop > a { grid-column: 1; grid-row: auto; } .hero .by { justify-items: start; padding-left: 0; } .hero .by img { width: 8.5rem; } }
 
 /* ---- The flight simulator (assets/sim.js) ----
    Its colors are the app's own and mean the same: magenta = what you are flying to, green = on it, amber = act. Never use them for
