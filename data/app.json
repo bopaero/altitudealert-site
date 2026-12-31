@@ -6,7 +6,7 @@
   "customDomain": "www.altitudealertapp.com",
 
   "currentVersion": "4.0",
-  "currentVersionDate": "[release date]",
+  "currentVersionDate": "December 31, 2026",
   "minimumOS": "27",
   "clearedToUpdate": "iOS / iPadOS 27",
   "clearedNote": "AltitudeAlert 4 needs iOS or iPadOS 27. Update your device first, then AltitudeAlert.",
