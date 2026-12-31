@@ -20,6 +20,6 @@ Rules:
 - Prices and iOS clearance status are Raymond's call. Ask, don't infer.
 - altitudealertguide.bopaero.com must ALWAYS serve the full guide, never a redirect: AltitudeAlert 3.4.x downloads and caches whatever it serves for offline use.
 - Contact form → Worker `altitudealert-support` (see `worker/README.md`). Worker code changes are deployed through the Cloudflare API, not by pushing.
-- App repos (local only): version 4 `~/AltitudeAlert4`, version 3 `~/Library/Mobile Documents/com~apple~CloudDocs/AltitudeAlert for_v3`.
+- App repos (local only): version 4 `~/AltitudeAlert4`, version 3 `~/Library/Mobile Documents/com~apple~CloudDocs/AltitudeAlert` (renamed 2026-12-25).
 - Design: a dark cockpit on every device, no light version (Raymond, 2026-12-30): sections take turns between two darks, the top of each page is panel grey #2F3B41, amber #F2A51A for alerts and main actions only, B612 everywhere, the font of the app, served from assets/fonts. The flight simulator on the home page is the one bold element; keep everything else quiet.
 - bop Aero: "brought to you by" and the logo (as on the app's launch screen) are on the home page and at the foot of every page except About, which has its own block with a short description. In that block the logo stands for the name: don't write "bop Aero" there. The logo links to bopaero.com.
