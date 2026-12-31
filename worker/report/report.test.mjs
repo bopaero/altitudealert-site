@@ -6,6 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync, writeFileSync } from "node:fs";
 import * as L from "./lib.js";
 import { web, daily } from "./job.js";
+import { reviews, reviewEmail, COUNTRIES } from "./reviews.js";
 
 let n = 0;
 const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.error("FAILED:", name); throw e; } };
@@ -171,5 +172,40 @@ await t("if the mail fails, the next hour tries again", async () => {
   await assert.rejects(daily(w, { now }));
   w.send = ok;
   assert.equal(await daily(w, { now }), "sent");
+});
+// ---- Reviews ----
+const lab = (label) => ({ label });
+const review = (id, day, o = {}) => ({ id: lab(id), updated: lab(day + "T10:00:00-07:00"), "im:rating": lab(o.stars || "5"), "im:version": lab("4.0"), title: lab(o.title || "Great"), content: lab(o.words || "Works"), author: { name: lab("Ann") } });
+function store(lists) { // lists: country -> entries, or "down"
+  const w = world(normal);
+  w.lists = lists;
+  w.fetch = async (url) => { const c = url.split("/")[3], l = w.lists[c]; return l === "down" ? new Response("x", { status: 503 }) : new Response(JSON.stringify({ feed: l ? { entry: l.length === 1 ? l[0] : l } : {} })); };
+  return w;
+}
+await t("a new review is mailed once, an old one never, a changed one again", async () => {
+  const w = store({ us: [review("1", "2027-01-02", { stars: "2", title: "<b>Hm</b>", words: "a & b" }), review("9", "2026-09-03")], gb: [review("2", "2027-01-01")] });
+  assert.equal(await reviews(w, { now }), "sent 2");
+  const m = readMail(w.mails[0]);
+  assert.ok(m.text.includes("★★☆☆☆  <b>Hm</b>") && m.text.includes("United Kingdom") && m.html.includes("&lt;b&gt;Hm&lt;/b&gt;") && !m.html.includes("<b>Hm"));
+  assert.match(await reviews(w, { now }), /^no new reviews/);
+  w.lists.us[0] = review("1", "2027-01-03", { stars: "4" });
+  assert.equal(await reviews(w, { now }), "sent 1");
+  assert.equal(w.mails.length, 2);
+});
+await t("a country that is down doesn't stop the others, and nothing is lost if the mail fails", async () => {
+  const w = store({ us: "down", gb: [review("2", "2027-01-01")] }), ok = w.send;
+  w.send = async () => { throw new Error("mail down"); };
+  await assert.rejects(reviews(w, { now }));
+  w.send = ok; assert.equal(await reviews(w, { now }), "sent 1");
+  w.lists.us = [review("1", "2027-01-02")]; assert.equal(await reviews(w, { now }), "sent 1");
+});
+await t("the daily report says when the review lists have stopped answering", async () => {
+  const w = world(normal);
+  w.db.prepare("INSERT INTO state VALUES ('reviews_ok', '2027-01-01T00:00:00Z')").run();
+  await daily(w, { now }); assert.ok(readMail(w.mails[0]).text.includes("list of reviews hasn't answered"));
+});
+await t("few enough requests for one run, and a tidy subject", () => {
+  assert.ok(Object.keys(COUNTRIES).length <= 40);
+  assert.equal(reviewEmail([{ stars: 5, title: "Two\nlines", words: "", who: "A", country: "us", version: "4.0", at: 0 }]).subject, "AltitudeAlert review: ★★★★★ Two lines");
 });
 console.log(`report worker: ${n} tests ok`);
