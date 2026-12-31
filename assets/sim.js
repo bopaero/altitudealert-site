@@ -221,7 +221,8 @@
 
     // the crossings, with the app's bars: over it for "or below", under it for "or above", both when it is exact
     if (!basic) A.CROSSINGS.forEach(function (q) {
-      var at = A.ROUTE[q.stop].at, x = X(at), y = Y(q.alt), on = f.planned && n.acts.some(function (z) { return z.stop === q.stop; });
+      var at = A.ROUTE[q.stop].at, x = X(at), y = Y(q.alt); if (x > W - 4 || x < L - 60) return;   // off this part of the route
+      var on = f.planned && n.acts.some(function (z) { return z.stop === q.stop; });
       c.strokeStyle = "rgba(255,255,255,.28)"; c.lineWidth = 1; path(c, [[x, y], [x, Y(A.ground(at))]]); c.stroke();
       var ink = on ? C.magenta : "#c3ccd3", t = num(q.alt) + " ft";
       c.fillStyle = ink; path(c, [[x, y - 7], [x + 7, y], [x, y + 7], [x - 7, y]]); c.closePath(); c.fill();

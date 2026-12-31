@@ -7,7 +7,7 @@
 //   It takes under a minute, needs Google Chrome, and changes nothing.
 import { spawn } from "child_process"; import { writeFileSync, mkdtempSync, rmSync } from "fs"; import { tmpdir } from "os"; import { join } from "path";
 const [url, out] = process.argv.slice(2), port = 9400 + Math.floor(Math.random() * 400), home = mkdtempSync(join(tmpdir(), "sim"));
-const SIZES = [[1440, 900], [1280, 800], [1024, 768], [932, 430], [844, 390], [768, 1024], [667, 375], [640, 900], [440, 956], [402, 874], [375, 667], [320, 568]];
+const SIZES = [[1440, 900], [1280, 800], [1024, 768], [932, 430], [844, 390], [768, 1024], [667, 375], [590, 440], [568, 320], [640, 900], [440, 956], [402, 874], [375, 667], [320, 568]];
 // scene, and how many simulated seconds into it: chosen to show each look of the screen
 const LOOKS = [["vnav", 0], ["vnav", 60], ["vnav", 520], ["whole", 340], ["drift", 60], ["minimums", 190], ["mine", 80], ["oxygen", 40], ["basic", 50], ["basic", 110]];
 const p = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--mute-audio", "--remote-debugging-port=" + port, "--user-data-dir=" + home, "about:blank"], { stdio: "ignore" });
@@ -31,7 +31,7 @@ for (const [w, h] of SIZES) {
   for (const [i, [scene, sec]] of LOOKS.entries()) {
     await ev(`(()=>{const s=document.getElementById('sim').sim;s.start('${scene}');s.skip(${sec})})()`);
     const f = await ev(FIT); if (f) wrong(`${w}x${h} ${scene} ${sec}: ${f}`);
-    if (out && [1280, 844, 402].includes(w)) {
+    if (out && [1280, 844, 590, 402].includes(w)) {
       const y = await ev("Math.round(document.getElementById('sim').getBoundingClientRect().top+scrollY)"), H = await ev("document.getElementById('sim').offsetHeight");
       const r = await c("Page.captureScreenshot", { captureBeyondViewport: true, clip: { x: 0, y: i ? y : 0, width: w, height: i ? H : y + H, scale: 1 } });
       writeFileSync(join(out, `sim-${w}-${i}-${scene}.png`), Buffer.from(r.data, "base64"));

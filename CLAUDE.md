@@ -13,7 +13,7 @@ Version 4 (branch `v4`, made 2026-12-29, NOT published):
 - `/guide/` is the version 4 guide: `guide4/` is a copy made by `scripts/copy-guide-4.sh` from `~/AltitudeAlert4/Guide`. Never edit it by hand.
 - `/guide/v3/` and `/guide/app.html` are the 3.4 guide. `guide/guide.html` stays unchanged for 3.4.x users.
 - `/eula/` and `/privacy/` are made by `scripts/legal-4.py` from the version 4 app's own texts. The version 3 texts are at `/eula/v3/` and `/privacy/v3/`.
-- The flight simulator on the home page follows the app's own rules: `assets/sim-rules.js` (alerts and VNAV), `sim-flight.js` (airplane, autopilot), `sim.js` (what you see). When the app's rules, colors, starting margins or sounds change, change it too, then run `tests/sim/compare.sh` (flies it beside the real app code) and `node tests/sim/page.mjs http://127.0.0.1:8931/` (a real browser at 12 sizes).
+- The flight simulator on the home page follows the app's own rules: `assets/sim-rules.js` (alerts and VNAV), `sim-flight.js` (airplane, autopilot), `sim.js` (what you see). When the app's rules, colors, starting margins or sounds change, change it too, then run `tests/sim/compare.sh` (flies it beside the real app code) and `node tests/sim/page.mjs http://127.0.0.1:8931/` (a real browser at 14 sizes).
 
 Rules:
 - Never change EULA or privacy wording without Raymond's explicit OK (legal text, kept verbatim).
@@ -21,5 +21,5 @@ Rules:
 - altitudealertguide.bopaero.com must ALWAYS serve the full guide, never a redirect: AltitudeAlert 3.4.x downloads and caches whatever it serves for offline use.
 - Contact form → Worker `altitudealert-support` (see `worker/README.md`). Worker code changes are deployed through the Cloudflare API, not by pushing.
 - App repos (local only): version 4 `~/AltitudeAlert4`, version 3 `~/Library/Mobile Documents/com~apple~CloudDocs/AltitudeAlert for_v3`.
-- Design: daylight cockpit panel (panel grey #4E5B61, amber #F2A51A for alerts and main actions only, B612 everywhere, the font of the app, served from assets/fonts). The flight simulator on the home page is the one bold element; keep everything else quiet.
+- Design: a dark cockpit on every device, no light version (Raymond, 2026-12-30): sections take turns between two darks, the top of each page is panel grey #2F3B41, amber #F2A51A for alerts and main actions only, B612 everywhere, the font of the app, served from assets/fonts. The flight simulator on the home page is the one bold element; keep everything else quiet.
 - bop Aero: "brought to you by" and the logo (as on the app's launch screen) are on the home page and at the foot of every page except About, which has its own block with a short description. In that block the logo stands for the name: don't write "bop Aero" there. The logo links to bopaero.com.
