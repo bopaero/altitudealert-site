@@ -3,6 +3,12 @@ name = "altitudealert-report"
 main = "report.js"
 compatibility_date = "2026-01-01"
 preview_urls = false
+workers_dev = true # the website sends its clicks to the workers.dev address
+
+# The short address used in Facebook posts: go.altitudealertapp.com/app leads on to the App Store.
+[[routes]]
+pattern = "go.altitudealertapp.com"
+custom_domain = true
 
 # Times are UTC. Apple's reports are usually ready by 8:00 AM Pacific = 11:00 AM Eastern (16:00 UTC in winter).
 # First try 11:30 AM Eastern in winter (12:30 PM in summer), then hourly until it is sent. 22:30 is the last try.
