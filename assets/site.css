@@ -333,7 +333,9 @@ fieldset > .hint { margin: -0.4rem 0 0.9rem; }
 .prose .bop h2 { font-size: var(--step-1); margin: 0; }
 .bop img { width: 14rem; }
 .bop p { margin: 0; text-wrap: balance; }
-.bop p + p { margin-top: 0.75em; }
+.bop p:last-child { margin-top: 0.75em; }
+/* On a small phone, a little smaller, so that the heading and the tagline each stay on one line */
+@media (max-width: 26rem) { .bop { padding: 1.5rem 0.75rem; } .prose .bop h2 { font-size: clamp(0.9375rem, 4.9vw, 1.125rem); } .bop p { font-size: clamp(0.8125rem, 4.2vw, 1rem); } }
 @media (max-width: 36rem) { .hero .by { justify-items: start; padding-left: 0; } .hero .by img { width: 8.5rem; } }
 
 /* ---- The flight simulator (assets/sim.js) ----
