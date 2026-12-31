@@ -1,4 +1,4 @@
-// AltitudeAlert site: click-to-load videos, and the support form. The simulator on the home page is in sim.js.
+// AltitudeAlert site: click-to-load videos, counting link clicks, and the support form. The simulator on the home page is in sim.js.
 (function () {
   "use strict";
 
@@ -15,6 +15,38 @@
       a.removeAttribute("href");
     });
   });
+})();
+
+// ---- Counting link clicks for the daily report (worker/report) ----
+// Sends only which link and which part of the site. No cookie, nothing stored, nothing about the visitor.
+// Off while "reportEndpoint" in data/app.json is empty.
+(function () {
+  "use strict";
+  var endpoint = document.currentScript && document.currentScript.dataset.report;
+  if (!endpoint || !navigator.sendBeacon) return;
+
+  // The part of the site, in the words the Worker knows (PLACES in worker/report/lib.js).
+  var first = location.pathname.split("/")[1].replace(/\.html$/, "");
+  var page = { "": "home", index: "home", about: "about", guide: "guide", "how-to-and-support": "support", contact: "contact", eula: "legal", privacy: "legal" }[first] || "other";
+  // sendBeacon still arrives when the click leaves the page, and never delays the link.
+  function send(what, place) { navigator.sendBeacon(endpoint + "/c", JSON.stringify({ what: what, place: place })); }
+
+  function clicked(e) {
+    if (e.type === "auxclick" && e.button !== 1) return; // the middle button opens a new tab; the right one only a menu
+    var a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    var what = a.hostname === "apps.apple.com" && /id1458647184/.test(a.pathname) ? "store"
+      : /^(www\.)?bopaero\.com$/.test(a.hostname) ? "bopaero" : null;
+    if (what) send(what, a.closest("body > footer") ? "footer" : a.closest("body > header") ? "header" : page);
+  }
+  document.addEventListener("click", clicked);
+  document.addEventListener("auxclick", clicked);
+
+  // Arrived from Facebook: Facebook adds "fbclid" to its links, or the browser says where the visitor came from.
+  // Reloading or going back to the page doesn't count again.
+  var nav = performance.getEntriesByType("navigation")[0];
+  if ((!nav || nav.type === "navigate") &&
+      (/[?&]fbclid=/.test(location.search) || /^https?:\/\/([^/]+\.)?facebook\.com\//.test(document.referrer))) send("fbvisit", page);
 })();
 
 // ---- Contact / support form ----

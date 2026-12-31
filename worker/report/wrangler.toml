@@ -1,0 +1,23 @@
+# NOT deployed yet (2026-12-31): waiting for Raymond's OK and the Apple key.
+name = "altitudealert-report"
+main = "report.js"
+compatibility_date = "2026-01-01"
+preview_urls = false
+
+# Times are UTC. Apple's reports are usually ready by 8:00 AM Pacific = 11:00 AM Eastern (16:00 UTC in winter).
+# First try 11:30 AM Eastern in winter (12:30 PM in summer), then hourly until it is sent. 22:30 is the last try.
+[triggers]
+crons = ["30 16-21 * * *", "30 22 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "altitudealert-report"
+database_id = "TO BE FILLED IN WHEN THE DATABASE IS MADE"
+
+[[send_email]]
+name = "SEND"
+
+# Typed into Cloudflare as secrets by Raymond, never in a file:
+#   ASC_KEY (the text of the .p8 key), ASC_KEY_ID, ASC_ISSUER_ID, VENDOR_NUMBER,
+#   REPORT_TO (where the report goes; must be a verified address in Cloudflare Email Routing),
+#   REPORT_FROM (any name at the domain that Email Routing is on for)
