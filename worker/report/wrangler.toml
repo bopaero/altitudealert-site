@@ -10,10 +10,10 @@ workers_dev = true # the website sends its clicks to the workers.dev address
 pattern = "go.altitudealertapp.com"
 custom_domain = true
 
-# Times are UTC. Apple's reports are usually ready by 8:00 AM Pacific = 11:00 AM Eastern (16:00 UTC in winter).
-# First try 11:30 AM Eastern in winter (12:30 PM in summer), then hourly until it is sent. 22:30 is the last try.
+# One schedule for everything: report.js decides by the minute and the hour (see `task` there). Times are UTC.
+# Apple's reports are usually ready by 8:00 AM Pacific = 11:00 AM Eastern (16:00 UTC in winter).
 [triggers]
-crons = ["30 16-21 * * *", "30 22 * * *", "10 * * * *"] # the last one looks for new reviews, every hour
+crons = ["10,30 * * * *"]
 
 [[d1_databases]]
 binding = "DB"

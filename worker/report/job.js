@@ -66,7 +66,7 @@ export async function daily(env, { now = new Date(), last = false } = {}) {
   }
   if (waiting && !last) return "waiting for Apple";
   const seen = await env.DB.prepare("SELECT v FROM state WHERE k = ?").bind("reviews_ok").first();
-  if (seen && now - Date.parse(seen.v) > 26 * 3600000) problems.push("Apple's public list of reviews hasn't answered for a day, so new reviews may be missed.");
+  if (!seen || now - Date.parse(seen.v) > 26 * 3600000) problems.push("New App Store reviews couldn't be read for a day, so the review emails may be missing.");
   for (const d of [day, prev]) {
     const { results } = await env.DB.prepare("SELECT what, place, n FROM clicks WHERE day = ?").bind(d).all();
     days[d].clicks = L.clicks(results);

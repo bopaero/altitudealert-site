@@ -7,8 +7,8 @@ The daily email is OFF until the Apple key is in (see `wrangler.toml`). Separate
    posts (`GET /app`, which leads on to the App Store; in posts write https://go.altitudealertapp.com/app). Stores only a daily total per link and place. No address, no
    cookie, nothing about the visitor. Robots and link previews are left out.
 2. **Emails the daily report**: downloads, updates, money, subscriptions, clicks, beside the day before.
-3. **Emails new App Store reviews** (`reviews.js`), checked every hour in the public lists of 33 countries. No key needed.
-   Star ratings without words are not in those lists.
+3. **Emails new App Store reviews** (`reviews.js`), checked every hour with the same Apple key, all countries.
+   Star ratings without words are not in Apple's list.
 
 - `lib.js` reading Apple's reports and writing the email; `job.js` the two jobs; `report.js` the Worker entry
 - `report.test.mjs` tests with made-up numbers. `node report.test.mjs <file.html>` also writes the sample email there

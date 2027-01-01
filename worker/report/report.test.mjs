@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { readFileSync, writeFileSync } from "node:fs";
 import * as L from "./lib.js";
 import { web, daily } from "./job.js";
-import { reviews, reviewEmail, COUNTRIES } from "./reviews.js";
+import { reviews, reviewEmail } from "./reviews.js";
 
 let n = 0;
 const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.error("FAILED:", name); throw e; } };
@@ -36,6 +36,7 @@ const pem = `-----BEGIN PRIVATE KEY-----\n${Buffer.from(await crypto.subtle.expo
 function world(answer) {
   const db = new DatabaseSync(":memory:");
   db.exec(readFileSync(new URL("./schema.sql", import.meta.url), "utf8"));
+  db.prepare("INSERT INTO state VALUES ('reviews_ok', '2027-01-03T16:10:00Z')").run(); // the reviews were read 20 minutes ago
   // The few calls of Cloudflare's database that the Worker uses, on a real SQLite, so the SQL itself is tested.
   const DB = { prepare: (q) => ({ bind: (...a) => ({
     run: async () => db.prepare(q).run(...a), first: async () => db.prepare(q).get(...a) || null, all: async () => ({ results: db.prepare(q).all(...a) }),
@@ -174,38 +175,40 @@ await t("if the mail fails, the next hour tries again", async () => {
   assert.equal(await daily(w, { now }), "sent");
 });
 // ---- Reviews ----
-const lab = (label) => ({ label });
-const review = (id, day, o = {}) => ({ id: lab(id), updated: lab(day + "T10:00:00-07:00"), "im:rating": lab(o.stars || "5"), "im:version": lab("4.0"), title: lab(o.title || "Great"), content: lab(o.words || "Works"), author: { name: lab("Ann") } });
-function store(lists) { // lists: country -> entries, or "down"
+const review = (id, day, o = {}) => ({ id, type: "customerReviews", attributes: { rating: o.stars || 5, title: o.title || "Great", body: o.words || "Works", reviewerNickname: "Ann", createdDate: day + "T10:00:00-07:00", territory: o.country || "USA" } });
+function store(list) {
   const w = world(normal);
-  w.lists = lists;
-  w.fetch = async (url) => { const c = url.split("/")[3], l = w.lists[c]; return l === "down" ? new Response("x", { status: 503 }) : new Response(JSON.stringify({ feed: l ? { entry: l.length === 1 ? l[0] : l } : {} })); };
+  w.list = list;
+  w.fetch = async (url, o) => { assert.match(o.headers.Authorization, /^Bearer /); return w.list === "down" ? new Response("x", { status: 503 }) : new Response(JSON.stringify({ data: w.list })); };
   return w;
 }
 await t("a new review is mailed once, an old one never, a changed one again", async () => {
-  const w = store({ us: [review("1", "2027-01-02", { stars: "2", title: "<b>Hm</b>", words: "a & b" }), review("9", "2026-09-03")], gb: [review("2", "2027-01-01")] });
+  const w = store([review("1", "2027-01-02", { stars: 2, title: "<b>Hm</b>", words: "a & b" }), review("2", "2027-01-01", { country: "GBR" }), review("9", "2026-09-03")]);
   assert.equal(await reviews(w, { now }), "sent 2");
   const m = readMail(w.mails[0]);
-  assert.ok(m.text.includes("★★☆☆☆  <b>Hm</b>") && m.text.includes("United Kingdom") && m.html.includes("&lt;b&gt;Hm&lt;/b&gt;") && !m.html.includes("<b>Hm"));
-  assert.match(await reviews(w, { now }), /^no new reviews/);
-  w.lists.us[0] = review("1", "2027-01-03", { stars: "4" });
+  assert.ok(m.text.includes("★★☆☆☆  <b>Hm</b>") && m.text.includes("GBR") && m.html.includes("&lt;b&gt;Hm&lt;/b&gt;") && !m.html.includes("<b>Hm"));
+  assert.equal(await reviews(w, { now }), "no new reviews");
+  w.list[0] = review("1", "2027-01-03", { stars: 4 });
   assert.equal(await reviews(w, { now }), "sent 1");
   assert.equal(w.mails.length, 2);
 });
-await t("a country that is down doesn't stop the others, and nothing is lost if the mail fails", async () => {
-  const w = store({ us: "down", gb: [review("2", "2027-01-01")] }), ok = w.send;
+await t("nothing is lost when Apple or the mail is down", async () => {
+  const w = store("down"), ok = w.send;
+  await assert.rejects(reviews(w, { now }), /503/);
+  w.list = [review("2", "2027-01-01")];
   w.send = async () => { throw new Error("mail down"); };
   await assert.rejects(reviews(w, { now }));
   w.send = ok; assert.equal(await reviews(w, { now }), "sent 1");
-  w.lists.us = [review("1", "2027-01-02")]; assert.equal(await reviews(w, { now }), "sent 1");
 });
-await t("the daily report says when the review lists have stopped answering", async () => {
+await t("the daily report says when the reviews can no longer be read", async () => {
   const w = world(normal);
-  w.db.prepare("INSERT INTO state VALUES ('reviews_ok', '2027-01-01T00:00:00Z')").run();
-  await daily(w, { now }); assert.ok(readMail(w.mails[0]).text.includes("list of reviews hasn't answered"));
+  w.db.prepare("UPDATE state SET v = '2027-01-01T00:00:00Z'").run();
+  await daily(w, { now }); assert.ok(readMail(w.mails[0]).text.includes("reviews couldn't be read for a day"));
+  const x = world(normal);
+  x.db.prepare("DELETE FROM state").run();
+  await daily(x, { now }); assert.ok(readMail(x.mails[0]).text.includes("reviews couldn't be read for a day")); // also when it never has
 });
-await t("few enough requests for one run, and a tidy subject", () => {
-  assert.ok(Object.keys(COUNTRIES).length <= 40);
-  assert.equal(reviewEmail([{ stars: 5, title: "Two\nlines", words: "", who: "A", country: "us", version: "4.0", at: 0 }]).subject, "AltitudeAlert review: ★★★★★ Two lines");
+await t("a tidy subject", () => {
+  assert.equal(reviewEmail([{ stars: 5, title: "Two\nlines", words: "", who: "A", country: "USA", at: 0 }]).subject, "AltitudeAlert review: ★★★★★ Two lines");
 });
 console.log(`report worker: ${n} tests ok`);

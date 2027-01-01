@@ -10,5 +10,5 @@ CREATE TABLE IF NOT EXISTS clicks (
 CREATE TABLE IF NOT EXISTS sent (day TEXT PRIMARY KEY, at TEXT NOT NULL);
 -- Reviews already announced: Apple's number and date of the review, not its words or author.
 CREATE TABLE IF NOT EXISTS reviews (key TEXT PRIMARY KEY);
--- Small notes the Worker keeps for itself, such as when the review lists last answered.
+-- Small notes the Worker keeps for itself, such as when the reviews were last read.
 CREATE TABLE IF NOT EXISTS state (k TEXT PRIMARY KEY, v TEXT NOT NULL);
