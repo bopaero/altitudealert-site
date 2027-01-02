@@ -1,0 +1,21 @@
+# The weekly website report. Separate from the daily report (../report) so neither can stop the other.
+name = "altitudealert-weekly"
+main = "weekly.js"
+compatibility_date = "2026-01-01"
+preview_urls = false
+workers_dev = true # the website sends its visits to the workers.dev address
+
+# Hourly from 12:20 UTC (Monday 7:20 AM Eastern in winter, 8:20 in summer). The first run that finds last week unsent sends
+# it; later runs do nothing. Cloudflare allows 5 schedules for the whole account: this is the fourth.
+[triggers]
+crons = ["20 12-23 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "altitudealert-report"
+database_id = "a33aea09-f0aa-43b8-8cfe-370e4207d436"
+
+[[send_email]]
+name = "SEND"
+
+# Secrets in Cloudflare, never in a file (this code is public): REPORT_TO (a verified Email Routing address), REPORT_FROM

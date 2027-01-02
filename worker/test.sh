@@ -7,3 +7,4 @@ python3 check.py
 node worker/lib.test.mjs
 node --no-warnings worker/report/report.test.mjs
 node worker/report/task.test.mjs
+node --no-warnings worker/weekly/weekly.test.mjs

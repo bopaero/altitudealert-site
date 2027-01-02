@@ -26,6 +26,11 @@ REDIRECTS = {
 }
 
 esc = html.escape
+# Counting page visits for the weekly report (worker/weekly). Off while "visitEndpoint" in data/app.json is empty: then the
+# pages don't load the script at all. The privacy policy has to describe it before it is switched on.
+# VISIT_ENDPOINT is for tests/visits.mjs only.
+VISITS = os.environ.get("VISIT_ENDPOINT", data["visitEndpoint"])
+VISIT_SCRIPT = f'<script src="/assets/visits.js" data-visits="{esc(VISITS)}" defer></script>\n' if VISITS else ""
 # GitHub Pages serves a preview under /<repo>; the Action passes that prefix.
 BASE = os.environ.get("BASE_PATH", "").rstrip("/")
 
@@ -86,6 +91,9 @@ def main():
     OUT.mkdir()
     shutil.copytree(ROOT / "assets", OUT / "assets")
     layout = (ROOT / "src/_layout.html").read_text()
+    if layout.count("</body>") != 1:
+        sys.exit("build failed: src/_layout.html lost its </body>")
+    layout = layout.replace("</body>", VISIT_SCRIPT + "</body>")
     for src in sorted((ROOT / "src").glob("*.html")):
         if src.name.startswith("_"):
             continue
@@ -180,6 +188,9 @@ def build_guide(layout):
             sys.exit(f"build failed: guide4/{page.name} lost its Night colors")
         text = text.replace("(prefers-color-scheme:dark)", " all").replace("(prefers-color-scheme: dark)", "all").replace('content="light dark"', 'content="dark"')
         text = text.replace("</head>", '<link rel="icon" href="/assets/img/favicon-192.png" sizes="192x192">\n</head>', 1)
+        if text.count("</body>") != 1:
+            sys.exit(f"build failed: guide4/{page.name} lost its </body>")
+        text = text.replace("</body>", VISIT_SCRIPT + "</body>")
         page.write_text(rebase(text), encoding="utf8")
     (dest / "app.html").write_text(src)  # byte-for-byte: the app saves and shows this file
     m = re.search(r'<div class="wrap">(.*)</div>\s*</body>', src, re.S)
