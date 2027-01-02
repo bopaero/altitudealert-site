@@ -26,4 +26,5 @@ name = "SEND"
 # Typed into Cloudflare as secrets by Raymond, never in a file:
 #   ASC_KEY (the text of the .p8 key), ASC_KEY_ID, ASC_ISSUER_ID, VENDOR_NUMBER,
 #   REPORT_TO (where the report goes; must be a verified address in Cloudflare Email Routing),
+#   REVENUECAT_KEY and REVENUECAT_PROJECT (optional, set-revenuecat.sh),
 #   REPORT_FROM (any name at the domain that Email Routing is on for)

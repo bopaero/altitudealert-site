@@ -1,4 +1,4 @@
-// node worker/report/report.test.mjs [file for the sample email]
+// node worker/report/report.test.mjs [file for the full sample email] [file for the early one, when Apple is late]
 // Made-up numbers and stand-ins for Apple, the database and the mail. Nothing is sent anywhere.
 import assert from "node:assert/strict";
 import { gzipSync } from "node:zlib";
@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import * as L from "./lib.js";
 import { web, daily } from "./job.js";
 import { reviews, reviewEmail } from "./reviews.js";
+import { onDay, overview } from "./revenuecat.js";
 
 let n = 0;
 const t = async (name, fn) => { try { await fn(); n++; } catch (e) { console.error("FAILED:", name); throw e; } };
@@ -141,16 +142,18 @@ await t("sends once a day, with every number", async () => {
     "Facebook to the website: 27 (day before: 0)", "Website to bop Aero: 8", "Paying now: 64"]) assert.ok(m.text.includes(s), s + "\n" + m.text);
   assert.ok(w.mails[0].split("\r\n").every((l) => l.length <= 78), "a mail line is too long");
   assert.ok(!m.text.includes("! "));
-  if (process.argv[2]) writeFileSync(process.argv[2], m.html);
 });
 await t("waits while Apple isn't ready; the last try sends and says so", async () => {
   const w = world((type, day) => (type === "SALES" && day === "2027-01-02" ? { status: 404, body: notYet } : normal(type, day)));
-  assert.equal(await daily(w, { now }), "waiting for Apple");
-  assert.equal(w.mails.length, 0);
+  assert.equal(await daily(w, { now }), "sent without Apple");
+  assert.equal(await daily(w, { now }), "waiting for Apple"); // the early mail goes out once only
+  assert.equal(w.mails.length, 1);
+  const first = readMail(w.mails[0]);
+  assert.ok(first.text.includes("They follow in a second email") && !first.text.includes("wasn't ready") && !first.text.includes("APP STORE\n"));
   const why = JSON.parse(w.db.prepare("SELECT v FROM state WHERE k = 'report_wait'").get().v);
   assert.deepEqual(why, { at: now.toISOString(), day: "2027-01-02", problems: ["Apple's sales report for this day wasn't ready."] });
   assert.equal(await daily(w, { now, last: true }), "sent");
-  const m = readMail(w.mails[0]);
+  const m = readMail(w.mails[1]);
   assert.ok(m.text.includes("sales report for this day wasn't ready") && m.text.includes("Updates: – (day before: 214)"));
 });
 await t("a day with no sales is zeros, not a problem", async () => {
@@ -177,6 +180,60 @@ await t("if the mail fails, the next hour tries again", async () => {
   await assert.rejects(daily(w, { now }));
   w.send = ok;
   assert.equal(await daily(w, { now }), "sent");
+});
+// ---- RevenueCat ----
+const sec = (day) => Date.parse(day + "T00:00:00Z") / 1000;
+function withRc(appleReady, rcStatus = 200) {
+  const w = world((type, day) => (w.ready ? normal(type, day) : { status: 404, body: notYet })), toApple = w.fetch;
+  w.ready = appleReady; w.rc = [];
+  Object.assign(w, { REVENUECAT_KEY: "sk_test", REVENUECAT_PROJECT: "proj1" });
+  w.fetch = async (url, o) => {
+    if (!url.startsWith("https://api.revenuecat.com/")) return toApple(url, o);
+    w.rc.push(url); assert.equal(o.headers.Authorization, "Bearer sk_test");
+    if (rcStatus !== 200) return new Response("account-detail", { status: rcStatus });
+    const u = new URL(url), p = u.pathname, q = u.searchParams, old = q.get("start_date") === "2027-01-01";
+    if (p.endsWith("/overview")) return Response.json({ metrics: [["active_trials", 9], ["active_subscriptions", 64], ["mrr", 212.5], ["revenue", 540]].map(([id, value]) => ({ id, value })) });
+    if (p.endsWith("/revenue")) return Response.json({ value: (q.get("revenue_type") === "proceeds" ? 21 : 30) - (old ? 10 : 0) });
+    const [x, y] = p.endsWith("actives_new") ? [3, 5] : [2, 4];
+    return Response.json({ values: [{ cohort: sec("2027-01-01"), measure: 0, value: x }, { cohort: sec("2027-01-02"), measure: 1, value: 99 }, { cohort: sec("2027-01-02"), measure: 0, value: y }] });
+  };
+  return w;
+}
+await t("Apple late: RevenueCat goes out at once, everything follows once", async () => {
+  const w = withRc(false);
+  w.db.prepare("INSERT INTO state VALUES ('rc_now', ?)").run(JSON.stringify({ "2026-12-31": { active: 1 }, "2027-01-01": { active: 60, trials: 7, mrr: 200, month: 500 } }));
+  w.db.prepare("INSERT INTO clicks VALUES ('2027-01-02','fbstore','facebook',18)").run();
+  assert.equal(await daily(w, { now }), "sent without Apple");
+  assert.equal(w.rc.length, 7);
+  const m = readMail(w.mails[0]);
+  for (const s of ["Paying, when this was sent: 64 (day before: 60)", "New paid subscriptions: 5 (day before: 3)", "New free trials: 4 (day before: 2)",
+    "before Apple's share and taxes: $30.00 (day before: $20.00)", "after Apple's share and taxes: $21.00 (day before: $11.00)", "Monthly recurring revenue: $212.50 (day before: $200.00)",
+    "App Store link on Facebook: 18", "They follow in a second email"]) assert.ok(m.text.includes(s), s + "\n" + m.text);
+  assert.ok(!m.text.includes("New downloads"));
+  if (process.argv[3]) writeFileSync(process.argv[3], m.html);
+  assert.deepEqual(Object.keys(JSON.parse(w.db.prepare("SELECT v FROM state WHERE k='rc_now'").get().v)), ["2027-01-01", "2027-01-02"]);
+  assert.equal(await daily(w, { now }), "waiting for Apple");
+  assert.equal(w.rc.length, 7); // nothing asked again while waiting
+  w.ready = true;
+  assert.equal(await daily(w, { now }), "sent");
+  assert.equal(await daily(w, { now }), "already sent");
+  const all = readMail(w.mails[1]);
+  assert.ok(all.text.includes("New downloads: 6") && all.text.includes("Paying, when this was sent: 64 (day before: 60)") && !all.text.includes("! "));
+  assert.equal(w.mails.length, 2);
+  if (process.argv[2]) writeFileSync(process.argv[2], all.html);
+});
+await t("RevenueCat failing never holds the report back or shows details", async () => {
+  const w = withRc(true, 403);
+  assert.equal(await daily(w, { now }), "sent");
+  const m = readMail(w.mails[0]);
+  assert.ok(m.text.includes("RevenueCat answered 403") && m.text.includes("New downloads: 6") && !m.text.includes("account-detail"));
+  assert.ok(m.text.includes("New paid subscriptions: –"));
+});
+await t("unknown shapes from RevenueCat are dashes, not zeros", () => {
+  assert.equal(onDay({ values: [[sec("2027-01-02"), 7]] }, "2027-01-02"), 7);
+  assert.equal(onDay({ values: [] }, "2027-01-02"), null);
+  assert.equal(onDay({ values: [{ cohort: sec("2027-01-02"), measure: 0, value: "7" }] }, "2027-01-02"), null);
+  assert.deepEqual(overview({}), { active: null, trials: null, mrr: null, month: null });
 });
 // ---- Reviews ----
 const review = (id, day, o = {}) => ({ id, type: "customerReviews", attributes: { rating: o.stars || 5, title: o.title || "Great", body: o.words || "Works", reviewerNickname: "Ann", createdDate: day + "T10:00:00-07:00", territory: o.country || "USA" } });

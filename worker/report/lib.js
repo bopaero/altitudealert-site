@@ -172,12 +172,25 @@ const PLACE_NAMES = {
 };
 const most = (o, names = {}) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${names[k] || k} ${v}`).join(", ");
 
-// a = yesterday, b = the day before. Each is { sales, events, plans, clicks }; a part Apple hasn't delivered is null.
+// a = yesterday, b = the day before. Each is { sales, events, plans, clicks, rc, rcNow }; a part that hasn't come is null.
+// rc = RevenueCat's numbers of that day, rcNow = its numbers at the moment that day's report was made.
 // Returns groups of lines: [label, yesterday, the day before, note].
 export function table(a, b) {
   const pick = (d, part, f) => (d && d[part] ? f(d[part]) : null);
   const line = (label, part, f, note) => [label, pick(a, part, f), pick(b, part, f), (note && pick(a, part, note)) || ""];
+  const usd = (v) => (v === null ? null : money({ USD: v }));
+  const rc = a.rc || a.rcNow ? [["Subscriptions, from RevenueCat", [
+    line("Paying, when this was sent", "rcNow", (r) => r.active),
+    line("In a free trial, when this was sent", "rcNow", (r) => r.trials),
+    line("New paid subscriptions", "rc", (r) => r.subs),
+    line("New free trials", "rc", (r) => r.trials),
+    line("Revenue, before Apple's share and taxes", "rc", (r) => usd(r.gross)),
+    line("Revenue, after Apple's share and taxes", "rc", (r) => usd(r.net)),
+    line("Monthly recurring revenue", "rcNow", (r) => usd(r.mrr)),
+    line("Revenue, last 28 days, before Apple's share", "rcNow", (r) => usd(r.month)),
+  ]]] : [];
   return [
+    ...rc,
     ["App Store", [
       line("New downloads", "sales", (s) => s.downloads),
       line("Downloaded again", "sales", (s) => s.again),
@@ -188,7 +201,7 @@ export function table(a, b) {
       line("Refunds", "sales", (s) => s.refunds),
       line("Your proceeds, after Apple's share", "sales", (s) => money(s.proceeds)),
     ]],
-    ["Subscriptions", [
+    ["Subscriptions, from Apple", [
       line("Started, trials included", "events", (e) => e.started),
       line("Trial turned into paid", "events", (e) => e.paid),
       line("Canceled", "events", (e) => e.canceled),
@@ -207,12 +220,16 @@ export function table(a, b) {
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const show = (v) => (v === null ? "–" : String(v));
 
-export function email(day, a, b, problems = []) {
-  const groups = table(a, b), prev = addDays(day, -1), s = a.sales;
-  const subject = s
+// `early` = the first mail of a day on which Apple is late: groups with nothing in them yet are left out.
+export function email(day, a, b, problems = [], early = false) {
+  const groups = table(a, b).filter(([, ls]) => !early || ls.some(([, x]) => x !== null)), prev = addDays(day, -1), s = a.sales;
+  const gross = a.rc && a.rc.gross;
+  const subject = early
+    ? `AltitudeAlert ${shortDay(day)}: ${typeof gross === "number" ? `${money({ USD: gross })} revenue, ` : ""}Apple's numbers to follow`
+    : s
     ? `AltitudeAlert ${shortDay(day)}: ${s.downloads} new, ${s.updates} updates, ${money(s.proceeds)}`
     : `AltitudeAlert ${shortDay(day)}: Apple's numbers are missing`;
-  const foot = "Days are Pacific time, as in Apple's reports. These are clicks, not people: someone who clicks twice counts twice. A dash means there was no number.";
+  const foot = "Days are Pacific time, as in Apple's reports." + (a.rc || a.rcNow ? " RevenueCat's days are UTC, so its numbers and Apple's don't match exactly." : "") + " Clicks are not people: someone who clicks twice counts twice. A dash means there was no number.";
   const text = [
     `AltitudeAlert, ${longDay(day)}`, ...problems.map((p) => `! ${p}`),
     ...groups.map(([g, ls]) => `\n${g.toUpperCase()}\n` + ls.map(([l, x, y, note]) => `${l}: ${show(x)} (day before: ${show(y)})${note ? ` [${note}]` : ""}`).join("\n")),

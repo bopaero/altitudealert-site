@@ -1,5 +1,6 @@
 // The two jobs of the Worker, written so that tests can run them with a stand-in for Apple, the database and the mail.
 import * as L from "./lib.js";
+import { isOn, revenuecat } from "./revenuecat.js";
 
 // ---- Counting ----
 export async function count(env, what, place, now = new Date()) {
@@ -40,20 +41,24 @@ async function apple(kind, day, env, token) {
   return L.rows(await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).text());
 }
 
-// Runs every hour from late morning. Sends once, as soon as all of Apple's reports are in. `last` = the day's final try:
-// then it sends what there is and says what is missing, so silence always means that the Worker itself has stopped.
+const getState = async (env, k) => (await env.DB.prepare("SELECT v FROM state WHERE k = ?").bind(k).first())?.v;
+const setState = (env, k, v) => env.DB.prepare("INSERT INTO state (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v").bind(k, v).run();
+
+// Runs every hour from late morning. The first try always sends. If Apple is late, that mail has everything else, and one
+// more mail with all the numbers follows when Apple's are in. `last` = the day's final try: then it sends what there is
+// and says what is missing, so silence always means that the Worker itself has stopped.
 export async function daily(env, { now = new Date(), last = false } = {}) {
   const day = L.addDays(L.pacificDay(now), -1), prev = L.addDays(day, -1);
   if (await env.DB.prepare("SELECT 1 AS y FROM sent WHERE day = ?").bind(day).first()) return "already sent";
   const problems = [], days = { [day]: {}, [prev]: {} };
-  let waiting = false;
+  let waiting = false, late = false; // late = a report simply isn't there yet; other problems are faults
   try {
     const token = await L.appleToken({ keyId: env.ASC_KEY_ID, issuerId: env.ASC_ISSUER_ID, pem: env.ASC_KEY });
     await Promise.all([day, prev].flatMap((d) => ["sales", "events", "plans"].map(async (kind) => {
       try {
         const list = await apple(kind, d, env, token);
         days[d][kind] = list && L[kind](list);
-        if (!list && d === day) { waiting = true; problems.push(`Apple's ${kind} report for this day wasn't ready.`); }
+        if (!list && d === day) { waiting = late = true; problems.push(`Apple's ${kind} report for this day wasn't ready.`); }
       } catch (e) {
         days[d][kind] = null; waiting = true;
         problems.push(`Problem with ${L.shortDay(d)}: ${e.message}.`);
@@ -69,19 +74,36 @@ export async function daily(env, { now = new Date(), last = false } = {}) {
   if (waiting) {
     console.log("report waiting", day, problems.join(" "));
     try {
-      await env.DB.prepare("INSERT INTO state (k, v) VALUES ('report_wait', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v")
-        .bind(JSON.stringify({ at: now.toISOString(), day, problems })).run();
+      await setState(env, "report_wait", JSON.stringify({ at: now.toISOString(), day, problems }));
     } catch (e) { console.log("reason not saved", e && e.message); }
   }
-  if (waiting && !last) return "waiting for Apple";
-  const seen = await env.DB.prepare("SELECT v FROM state WHERE k = ?").bind("reviews_ok").first();
-  if (!seen || now - Date.parse(seen.v) > 26 * 3600000) problems.push("New App Store reviews couldn't be read for a day, so the review emails may be missing.");
+  const early = waiting && !last;
+  if (early && (await getState(env, "report_early")) === day) return "waiting for Apple";
+  if (early && late) {
+    // One friendly line instead of one per report. Real faults keep their own lines.
+    const faults = problems.filter((p) => !p.endsWith("wasn't ready."));
+    problems.splice(0, problems.length, "Apple's numbers for this day aren't ready yet. They follow in a second email.", ...faults);
+  }
+  if (isOn(env)) {
+    const r = await revenuecat(env, day);
+    problems.push(...r.problems);
+    days[day].rc = r.day; days[prev].rc = r.prev; days[day].rcNow = r.now;
+    // RevenueCat only tells how things stand now, so each day's answer is kept (totals only) for the next day's comparison.
+    try {
+      const kept = JSON.parse((await getState(env, "rc_now")) || "{}");
+      days[prev].rcNow = kept[prev] || null;
+      if (r.now) await setState(env, "rc_now", JSON.stringify({ ...(kept[prev] ? { [prev]: kept[prev] } : {}), [day]: r.now }));
+    } catch (e) { console.log("RevenueCat numbers not kept", e && e.message); }
+  }
+  const seen = await getState(env, "reviews_ok");
+  if (!seen || now - Date.parse(seen) > 26 * 3600000) problems.push("New App Store reviews couldn't be read for a day, so the review emails may be missing.");
   for (const d of [day, prev]) {
     const { results } = await env.DB.prepare("SELECT what, place, n FROM clicks WHERE day = ?").bind(d).all();
     days[d].clicks = L.clicks(results);
   }
-  await env.send(L.mime(L.email(day, days[day], days[prev], problems), { from: env.REPORT_FROM, to: env.REPORT_TO, now }));
+  await env.send(L.mime(L.email(day, days[day], days[prev], problems, early), { from: env.REPORT_FROM, to: env.REPORT_TO, now }));
   // Written down only after the mail went out: if sending fails, the next hour tries again.
+  if (early) { await setState(env, "report_early", day); return "sent without Apple"; }
   await env.DB.prepare("INSERT OR IGNORE INTO sent (day, at) VALUES (?, ?)").bind(day, now.toISOString()).run();
   return "sent";
 }
