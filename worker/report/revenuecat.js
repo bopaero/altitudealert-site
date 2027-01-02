@@ -8,14 +8,15 @@ import { addDays } from "./lib.js";
 
 export const isOn = (env) => !!(env.REVENUECAT_KEY && env.REVENUECAT_PROJECT);
 
-// The addresses asked for one report: 7 requests (RevenueCat allows 25 a minute).
+// The addresses asked for one report: 5 requests (RevenueCat allows 25 a minute).
 export function urls(project, day) {
   const base = `https://api.revenuecat.com/v2/projects/${encodeURIComponent(project)}`, prev = addDays(day, -1);
-  const revenue = (d, type) => `${base}/metrics/revenue?start_date=${d}&end_date=${d}&currency=USD&revenue_type=${type}`;
   const chart = (name) => `${base}/charts/${name}?start_date=${prev}&end_date=${day}&resolution=0&currency=USD`; // resolution 0 = by day
+  // RevenueCat also has a simpler address for revenue, /metrics/revenue, but it refuses this project (404, 2027-01-02).
+  const revenue = (type) => `${chart("revenue")}&selectors=${encodeURIComponent(JSON.stringify({ revenue_type: type }))}`;
   return {
     overview: `${base}/metrics/overview?currency=USD`,
-    gross: revenue(day, "revenue"), net: revenue(day, "proceeds"), grossPrev: revenue(prev, "revenue"), netPrev: revenue(prev, "proceeds"),
+    gross: revenue("revenue"), net: revenue("proceeds"),
     subs: chart("actives_new"), trials: chart("trials_new"),
   };
 }
@@ -51,10 +52,10 @@ export async function revenuecat(env, day) {
       problems.add(/^RevenueCat answered \d+$/.test(e.message) ? e.message : "RevenueCat didn't answer properly");
     }
   }));
-  const of = (k, f) => (got[k] ? f(got[k]) : null), value = (a) => number(a.value);
-  const side = (d, gross, net) => ({ gross: of(gross, value), net: of(net, value), subs: of("subs", (a) => onDay(a, d)), trials: of("trials", (a) => onDay(a, d)) });
+  const of = (k, f) => (got[k] ? f(got[k]) : null);
+  const side = (d) => Object.fromEntries(["gross", "net", "subs", "trials"].map((k) => [k, of(k, (a) => onDay(a, d))]));
   return {
-    now: of("overview", overview), day: side(day, "gross", "net"), prev: side(addDays(day, -1), "grossPrev", "netPrev"),
+    now: of("overview", overview), day: side(day), prev: side(addDays(day, -1)),
     problems: problems.size ? [`Some RevenueCat numbers are missing: ${[...problems].join("; ")}.`] : [],
   };
 }

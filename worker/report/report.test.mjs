@@ -191,10 +191,9 @@ function withRc(appleReady, rcStatus = 200) {
     if (!url.startsWith("https://api.revenuecat.com/")) return toApple(url, o);
     w.rc.push(url); assert.equal(o.headers.Authorization, "Bearer sk_test");
     if (rcStatus !== 200) return new Response("account-detail", { status: rcStatus });
-    const u = new URL(url), p = u.pathname, q = u.searchParams, old = q.get("start_date") === "2027-01-01";
+    const u = new URL(url), p = u.pathname, q = u.searchParams;
     if (p.endsWith("/overview")) return Response.json({ metrics: [["active_trials", 9], ["active_subscriptions", 64], ["mrr", 212.5], ["revenue", 540]].map(([id, value]) => ({ id, value })) });
-    if (p.endsWith("/revenue")) return Response.json({ value: (q.get("revenue_type") === "proceeds" ? 21 : 30) - (old ? 10 : 0) });
-    const [x, y] = p.endsWith("actives_new") ? [3, 5] : [2, 4];
+    const [x, y] = p.endsWith("/revenue") ? (JSON.parse(q.get("selectors")).revenue_type === "proceeds" ? [11, 21] : [20, 30]) : p.endsWith("actives_new") ? [3, 5] : [2, 4];
     return Response.json({ values: [{ cohort: sec("2027-01-01"), measure: 0, value: x }, { cohort: sec("2027-01-02"), measure: 1, value: 99 }, { cohort: sec("2027-01-02"), measure: 0, value: y }] });
   };
   return w;
@@ -204,7 +203,7 @@ await t("Apple late: RevenueCat goes out at once, everything follows once", asyn
   w.db.prepare("INSERT INTO state VALUES ('rc_now', ?)").run(JSON.stringify({ "2026-12-31": { active: 1 }, "2027-01-01": { active: 60, trials: 7, mrr: 200, month: 500 } }));
   w.db.prepare("INSERT INTO clicks VALUES ('2027-01-02','fbstore','facebook',18)").run();
   assert.equal(await daily(w, { now }), "sent without Apple");
-  assert.equal(w.rc.length, 7);
+  assert.equal(w.rc.length, 5);
   const m = readMail(w.mails[0]);
   for (const s of ["Paying, when this was sent: 64 (day before: 60)", "New paid subscriptions: 5 (day before: 3)", "New free trials: 4 (day before: 2)",
     "before Apple's share and taxes: $30.00 (day before: $20.00)", "after Apple's share and taxes: $21.00 (day before: $11.00)", "Monthly recurring revenue: $212.50 (day before: $200.00)",
@@ -213,7 +212,7 @@ await t("Apple late: RevenueCat goes out at once, everything follows once", asyn
   if (process.argv[3]) writeFileSync(process.argv[3], m.html);
   assert.deepEqual(Object.keys(JSON.parse(w.db.prepare("SELECT v FROM state WHERE k='rc_now'").get().v)), ["2027-01-01", "2027-01-02"]);
   assert.equal(await daily(w, { now }), "waiting for Apple");
-  assert.equal(w.rc.length, 7); // nothing asked again while waiting
+  assert.equal(w.rc.length, 5); // nothing asked again while waiting
   w.ready = true;
   assert.equal(await daily(w, { now }), "sent");
   assert.equal(await daily(w, { now }), "already sent");
