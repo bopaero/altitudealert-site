@@ -85,9 +85,9 @@ export async function daily(env, { now = new Date(), last = false } = {}) {
     problems.splice(0, problems.length, "Apple's numbers for this day aren't ready yet. They follow in a second email.", ...faults);
   }
   if (isOn(env)) {
-    const r = await revenuecat(env, day);
+    const r = await revenuecat(env);
     problems.push(...r.problems);
-    days[day].rc = r.day; days[prev].rc = r.prev; days[day].rcNow = r.now;
+    days[day].rcNow = r.now;
     // RevenueCat only tells how things stand now, so each day's answer is kept (totals only) for the next day's comparison.
     try {
       const kept = JSON.parse((await getState(env, "rc_now")) || "{}");
