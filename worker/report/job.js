@@ -64,6 +64,15 @@ export async function daily(env, { now = new Date(), last = false } = {}) {
     problems.push("Signing in to Apple failed. The key in Cloudflare may be missing or no longer valid.");
     console.log("token failed", e && e.name);
   }
+  // Written down at every try, so "Apple isn't ready" and "Apple answered with an error" can be told apart afterwards.
+  // `problems` holds only our own words and Apple's status number, never account details. A failure here must not stop the report.
+  if (waiting) {
+    console.log("report waiting", day, problems.join(" "));
+    try {
+      await env.DB.prepare("INSERT INTO state (k, v) VALUES ('report_wait', ?) ON CONFLICT (k) DO UPDATE SET v = excluded.v")
+        .bind(JSON.stringify({ at: now.toISOString(), day, problems })).run();
+    } catch (e) { console.log("reason not saved", e && e.message); }
+  }
   if (waiting && !last) return "waiting for Apple";
   const seen = await env.DB.prepare("SELECT v FROM state WHERE k = ?").bind("reviews_ok").first();
   if (!seen || now - Date.parse(seen.v) > 26 * 3600000) problems.push("New App Store reviews couldn't be read for a day, so the review emails may be missing.");

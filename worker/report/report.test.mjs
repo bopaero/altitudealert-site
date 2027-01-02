@@ -147,6 +147,8 @@ await t("waits while Apple isn't ready; the last try sends and says so", async (
   const w = world((type, day) => (type === "SALES" && day === "2027-01-02" ? { status: 404, body: notYet } : normal(type, day)));
   assert.equal(await daily(w, { now }), "waiting for Apple");
   assert.equal(w.mails.length, 0);
+  const why = JSON.parse(w.db.prepare("SELECT v FROM state WHERE k = 'report_wait'").get().v);
+  assert.deepEqual(why, { at: now.toISOString(), day: "2027-01-02", problems: ["Apple's sales report for this day wasn't ready."] });
   assert.equal(await daily(w, { now, last: true }), "sent");
   const m = readMail(w.mails[0]);
   assert.ok(m.text.includes("sales report for this day wasn't ready") && m.text.includes("Updates: – (day before: 214)"));
@@ -162,6 +164,8 @@ await t("a refused or missing key is reported, without details", async () => {
   assert.equal(await daily(w, { now, last: true }), "sent");
   const m = readMail(w.mails[0]);
   assert.ok(m.text.includes("Apple answered 401") && !m.text.includes("account-detail"));
+  const why = w.db.prepare("SELECT v FROM state WHERE k = 'report_wait'").get().v;
+  assert.ok(why.includes("Apple answered 401") && !why.includes("account-detail"));
   const x = world(normal);
   x.ASC_KEY = undefined;
   assert.equal(await daily(x, { now, last: true }), "sent");
